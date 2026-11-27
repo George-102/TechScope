@@ -6,11 +6,13 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  wide?: boolean;
 }
 
 const {
   title = 'TechScope · Personal Technology Radar',
   description = '个人技术雷达：记录技术认知、实践经验与投入优先级。',
+  wide = false,
 } = Astro.props;
 ---
 
@@ -28,13 +30,21 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
   </head>
   <body class="flex min-h-screen flex-col">
     <Header />
-    <main class="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8">
+    <main
+      class:list={[
+        'mx-auto w-full flex-1 px-5 py-10 sm:px-8',
+        wide ? 'max-w-[1500px]' : 'max-w-6xl',
+      ]}
+    >
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../components/layout/micro-interactions';
+    </script>
   </body>
 </html>

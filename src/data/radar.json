@@ -3,117 +3,147 @@
   "date": "2026-11-27",
   "title": "Technology Radar",
   "tagline": "PERSONAL TECHNOLOGY LANDSCAPE · 2026",
+  "baseVersion": "Vol. 00",
+  "removed": [],
   "blips": [
     {
       "id": "ci-cd",
+      "number": 1,
       "angle": 0.2
     },
     {
       "id": "ddd",
+      "number": 2,
       "angle": 0.35
     },
     {
       "id": "tdd",
+      "number": 3,
       "angle": 0.65
     },
     {
       "id": "rag",
+      "number": 4,
       "angle": 0.25
     },
     {
       "id": "agentic-workflow",
+      "number": 5,
       "angle": 0.55
     },
     {
       "id": "solid",
+      "number": 6,
       "angle": 0.8
     },
     {
       "id": "git",
+      "number": 13,
       "angle": 0.15
     },
     {
       "id": "docker",
+      "number": 14,
       "angle": 0.4
     },
     {
       "id": "vscode",
+      "number": 15,
       "angle": 0.65
     },
     {
       "id": "pnpm",
+      "number": 16,
       "angle": 0.9
     },
     {
       "id": "mise",
+      "number": 17,
       "angle": 0.3
     },
     {
       "id": "obsidian",
+      "number": 18,
       "angle": 0.5
     },
     {
       "id": "codex",
+      "number": 19,
       "angle": 0.8
     },
     {
       "id": "linux",
+      "number": 7,
       "angle": 0.5
     },
     {
       "id": "postgresql",
+      "number": 8,
       "angle": 0.25
     },
     {
       "id": "github-actions",
+      "number": 9,
       "angle": 0.7
     },
     {
       "id": "redis",
+      "number": 10,
       "angle": 0.4
     },
     {
       "id": "aws",
+      "number": 11,
       "angle": 0.75
     },
     {
       "id": "kubernetes",
+      "number": 12,
       "angle": 0.55
     },
     {
       "id": "python",
+      "number": 20,
       "angle": 0.15
     },
     {
       "id": "typescript",
+      "number": 21,
       "angle": 0.4
     },
     {
       "id": "javascript",
+      "number": 22,
       "angle": 0.65
     },
     {
       "id": "tailwind-css",
+      "number": 23,
       "angle": 0.9
     },
     {
       "id": "react",
+      "number": 24,
       "angle": 0.2
     },
     {
       "id": "astro",
+      "number": 25,
       "angle": 0.55
     },
     {
       "id": "fastapi",
+      "number": 26,
       "angle": 0.85
     },
     {
       "id": "nextjs",
+      "number": 27,
       "angle": 0.45
     },
     {
       "id": "cpp",
+      "number": 28,
       "angle": 0.7
     }
   ]

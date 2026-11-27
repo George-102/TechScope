@@ -1,26 +1,22 @@
 ---
-const base = import.meta.env.BASE_URL;
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const primary = [
-  { href: base, label: '总览' },
   { href: `${base}radar`, label: '雷达' },
-  { href: `${base}technologies`, label: '技术档案' },
-  { href: `${base}evolution`, label: '成长' },
-  { href: `${base}roadmap`, label: '路线' },
+  { href: `${base}technologies`, label: '档案' },
   { href: `${base}about`, label: '关于' },
 ];
 
 function isActive(href: string): boolean {
-  if (href === base) return path === base.replace(/\/$/, '') || path === '/';
   return path.startsWith(href.replace(/\/$/, ''));
 }
 ---
 
-<header class="border-b border-line bg-[#111111] text-white">
+<header class="border-b border-nav-border bg-nav text-nav-fg">
   <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-    <a href={base} class="flex items-center gap-2 text-lg font-bold tracking-tight">
-      <span class="inline-block h-3 w-3 rounded-full border-2 border-accent"></span>
+    <a href={`${base}radar`} class="brand flex items-center gap-2 text-lg font-bold tracking-tight text-nav-fg">
+      <span class="brand-mark inline-block h-3 w-3 rounded-full border-2 border-accent"></span>
       TechScope
     </a>
     <nav aria-label="主导航" class="flex flex-wrap items-center gap-1 text-sm">
@@ -29,10 +25,10 @@ function isActive(href: string): boolean {
           href={item.href}
           aria-current={isActive(item.href) ? 'page' : undefined}
           class:list={[
-            'rounded px-3 py-1.5 transition-colors',
+            'nav-link rounded px-3 py-1.5 transition-colors',
             isActive(item.href)
-              ? 'bg-[#ffffff] text-[#111111]'
-              : 'text-white/70 hover:bg-white/10 hover:text-white',
+              ? 'bg-chip text-chip-fg'
+              : 'text-nav-muted hover:bg-nav-hover hover:text-nav-fg',
           ]}
         >
           {item.label}
@@ -42,7 +38,7 @@ function isActive(href: string): boolean {
         id="theme-toggle"
         type="button"
         aria-label="切换显示模式"
-        class="ml-2 rounded border border-white/30 px-2.5 py-1 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+        class="ml-2 rounded border border-nav-border px-2.5 py-1 text-xs text-nav-muted hover:bg-nav-hover hover:text-nav-fg"
       >
         <span data-theme-label>深色</span>
       </button>

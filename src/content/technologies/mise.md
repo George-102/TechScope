@@ -4,7 +4,14 @@ name: "mise"
 quadrant: tools
 ring: trial
 proficiency: intermediate
-description: "运行时版本管理器"
+description: |-
+  运行时版本管理器，用于统一项目与团队的工具链版本。
+
+  通过配置文件固定 Node、pnpm 等运行时版本，减少本地开发与 CI/CD 之间的环境差异。
+
+  - 支持多版本工具链切换
+  - 可与项目目录和 CI/CD 配置集成
+  - 适合替代分散的版本管理脚本
 experience: "统一管理 Node、pnpm 等工具链版本"
 evidence: [{"type":"github","title":"mise 实践项目","url":"https://github.com/George-102"}]
 resources: [{"type":"doc","title":"mise 官方文档","url":"https://mise.jdx.dev/"}]

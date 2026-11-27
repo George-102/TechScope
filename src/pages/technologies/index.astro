@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EvolutionTimeline from '../../components/technology/EvolutionTimeline.astro';
+import RoadmapBoard from '../../components/technology/RoadmapBoard.astro';
 import { getBlips, loadCategories } from '../../lib/radar';
+import { getMarkdownSummary } from '../../lib/markdown';
 
 const blips = await getBlips();
 const categories = loadCategories();
-const base = import.meta.env.BASE_URL;
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 
 const ringOrder = (id: string) =>
   categories.rings.findIndex((ring) => ring.id === id);
@@ -14,113 +17,192 @@ const ringLabel = (id: string) =>
   categories.rings.find((ring) => ring.id === id)?.label ?? id;
 const profLabel = (id: string) =>
   categories.proficiencies.find((item) => item.id === id)?.label ?? id;
+
+const tabs = [
+  { id: 'tech', label: '技术清单' },
+  { id: 'evolution', label: '成长轨迹' },
+  { id: 'roadmap', label: '学习路线' },
+];
 ---
 
-<BaseLayout title="技术档案 · TechScope" description="全部技术的结构化档案与筛选浏览。">
+<BaseLayout title="技术档案 · TechScope" description="全部技术的结构化档案、成长轨迹与学习路线。">
   <div class="mb-8">
     <p class="text-xs font-medium uppercase tracking-[0.2em] text-accent">
       TECHNOLOGY ARCHIVE
     </p>
     <h1 class="mt-3 text-3xl font-bold tracking-tight">技术档案</h1>
     <p class="mt-2 text-sm text-muted">
-      按象限、环或关键词筛选；点击卡片查看实践经历与成长轨迹。
+      技术清单、成长轨迹与学习路线集中在这里；也可以直接从雷达进入各个象限。
     </p>
   </div>
 
-  <div class="mb-6 space-y-4 border-b border-line pb-6">
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="mr-1 w-10 text-xs font-semibold text-muted">象限</span>
-      {categories.quadrants.map((quadrant) => (
-        <button
-          type="button"
-          data-tech-quadrant={quadrant.id}
-          aria-pressed="false"
-          class="rounded-full border border-line bg-white px-3 py-1 text-xs text-muted hover:border-muted"
-        >
-          {quadrant.label}
-        </button>
-      ))}
+  <div class="mb-8 flex flex-wrap items-center gap-6 border-b border-line text-sm">
+    {tabs.map((tab) => (
+      <button
+        type="button"
+        data-archive-tab={tab.id}
+        data-active={tab.id === 'tech'}
+        aria-pressed={tab.id === 'tech'}
+        class:list={[
+          '-mb-px border-b-2 pb-3 transition-colors',
+          tab.id === 'tech'
+            ? 'border-accent font-semibold text-ink'
+            : 'border-transparent text-muted hover:text-ink',
+        ]}
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+
+  <div data-archive-panel="tech">
+    <div class="mb-6 space-y-4 border-b border-line pb-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="mr-1 w-10 text-xs font-semibold text-muted">象限</span>
+        {categories.quadrants.map((quadrant) => (
+          <button
+            type="button"
+            data-tech-quadrant={quadrant.id}
+            aria-pressed="false"
+            class="rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted hover:border-line-strong"
+          >
+            {quadrant.label}
+          </button>
+        ))}
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="mr-1 w-10 text-xs font-semibold text-muted">环</span>
+        {categories.rings.map((ring) => (
+          <button
+            type="button"
+            data-tech-ring={ring.id}
+            aria-pressed="false"
+            class="rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted hover:border-line-strong"
+          >
+            {ring.label}
+          </button>
+        ))}
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="flex flex-1 items-center gap-2 sm:max-w-xs">
+          <span class="text-xs font-semibold text-muted">搜索</span>
+          <input
+            id="tech-search"
+            type="search"
+            placeholder="技术名、描述或标签"
+            class="w-full border border-line px-3 py-1.5 text-sm outline-none focus:border-accent"
+          />
+        </label>
+        <label class="flex items-center gap-2 text-xs text-muted">
+          排序
+          <select
+            id="tech-sort"
+            class="border border-line bg-surface px-2 py-1.5 text-sm outline-none focus:border-accent"
+          >
+            <option value="name">名称</option>
+            <option value="updated">最近更新</option>
+            <option value="ring">环</option>
+            <option value="proficiency">掌握程度</option>
+          </select>
+        </label>
+        <span id="tech-count" class="ml-auto text-xs text-muted"></span>
+      </div>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="mr-1 w-10 text-xs font-semibold text-muted">环</span>
-      {categories.rings.map((ring) => (
-        <button
-          type="button"
-          data-tech-ring={ring.id}
-          aria-pressed="false"
-          class="rounded-full border border-line bg-white px-3 py-1 text-xs text-muted hover:border-muted"
-        >
-          {ring.label}
-        </button>
-      ))}
-    </div>
-    <div class="flex flex-wrap items-center gap-4">
-      <label class="flex flex-1 items-center gap-2 sm:max-w-xs">
-        <span class="text-xs font-semibold text-muted">搜索</span>
-        <input
-          id="tech-search"
-          type="search"
-          placeholder="技术名、描述或标签"
-          class="w-full border border-line px-3 py-1.5 text-sm outline-none focus:border-accent"
-        />
-      </label>
-      <label class="flex items-center gap-2 text-xs text-muted">
-        排序
-        <select
-          id="tech-sort"
-          class="border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-accent"
-        >
-          <option value="name">名称</option>
-          <option value="updated">最近更新</option>
-          <option value="ring">环</option>
-          <option value="proficiency">掌握程度</option>
-        </select>
-      </label>
-      <span id="tech-count" class="ml-auto text-xs text-muted"></span>
+
+    <div id="tech-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {blips.map((blip) => {
+        const quadrant = categories.quadrants.find((item) => item.id === blip.quadrant)!;
+        return (
+          <a
+            data-tech-card
+            data-name={blip.name}
+            data-description={blip.description}
+            data-tags={blip.tags.join(',')}
+            data-quadrant={blip.quadrant}
+            data-ring={blip.ring}
+            data-ring-order={ringOrder(blip.ring)}
+            data-prof-order={profOrder(blip.proficiency)}
+            data-updated={blip.lastUpdated}
+            href={`${base}technologies/${blip.id}`}
+            class="micro-card flex flex-col border border-line bg-surface p-5 transition-colors hover:border-accent"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <span class="flex items-center gap-2 text-base font-semibold">
+                <span
+                  class="inline-block h-2.5 w-2.5 rounded-full"
+                  style={`background-color: ${quadrant.color}`}
+                ></span>
+                {blip.name}
+              </span>
+              {blip.isNew && (
+                <span class="rounded-full bg-accent px-2 py-0.5 text-[10px] text-on-accent">NEW</span>
+              )}
+            </div>
+            <p class="mt-3 line-clamp-3 flex-1 text-xs leading-6 text-muted">{getMarkdownSummary(blip.description)}</p>
+            <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
+              <span class="rounded-full border border-line px-2 py-0.5">{ringLabel(blip.ring)}</span>
+              <span class="rounded-full border border-line px-2 py-0.5">{profLabel(blip.proficiency)}</span>
+              <span class="text-muted">{blip.lastUpdated}</span>
+            </div>
+          </a>
+        );
+      })}
     </div>
   </div>
 
-  <div id="tech-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    {blips.map((blip) => {
-      const quadrant = categories.quadrants.find((item) => item.id === blip.quadrant)!;
-      return (
-        <a
-          data-tech-card
-          data-name={blip.name}
-          data-description={blip.description}
-          data-tags={blip.tags.join(',')}
-          data-quadrant={blip.quadrant}
-          data-ring={blip.ring}
-          data-ring-order={ringOrder(blip.ring)}
-          data-prof-order={profOrder(blip.proficiency)}
-          data-updated={blip.lastUpdated}
-          href={`${base}technologies/${blip.id}`}
-          class="flex flex-col border border-line bg-white p-5 transition-colors hover:border-accent"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <span class="flex items-center gap-2 text-base font-semibold">
-              <span
-                class="inline-block h-2.5 w-2.5 rounded-full"
-                style={`background-color: ${quadrant.color}`}
-              ></span>
-              {blip.name}
-            </span>
-            {blip.isNew && (
-              <span class="rounded-full bg-accent px-2 py-0.5 text-[10px] text-white">NEW</span>
-            )}
-          </div>
-          <p class="mt-3 flex-1 text-xs leading-6 text-muted">{blip.description}</p>
-          <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-            <span class="rounded-full border border-line px-2 py-0.5">{ringLabel(blip.ring)}</span>
-            <span class="rounded-full border border-line px-2 py-0.5">{profLabel(blip.proficiency)}</span>
-            <span class="text-muted">{blip.lastUpdated}</span>
-          </div>
-        </a>
-      );
-    })}
+  <div data-archive-panel="evolution" hidden>
+    <EvolutionTimeline />
+  </div>
+
+  <div data-archive-panel="roadmap" hidden>
+    <RoadmapBoard />
   </div>
 </BaseLayout>
 
 <script>
   import '../../components/technology/technology-client';
+
+  const tabs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-archive-tab]'),
+  );
+  const panels = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-archive-panel]'),
+  );
+
+  function activateTab(name: string, syncHash: boolean): void {
+    for (const tab of tabs) {
+      const active = tab.dataset.archiveTab === name;
+      tab.dataset.active = String(active);
+      tab.setAttribute('aria-pressed', String(active));
+      tab.className = `-mb-px border-b-2 pb-3 transition-colors ${
+        active
+          ? 'border-accent font-semibold text-ink'
+          : 'border-transparent text-muted hover:text-ink'
+      }`;
+    }
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.archivePanel !== name;
+    }
+    if (syncHash) {
+      const url =
+        name === 'tech'
+          ? `${location.pathname}${location.search}`
+          : `${location.pathname}${location.search}#${name}`;
+      history.replaceState(null, '', url);
+    }
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => activateTab(tab.dataset.archiveTab ?? 'tech', true));
+  }
+
+  const initial = location.hash.replace('#', '');
+  if (initial === 'evolution' || initial === 'roadmap') {
+    activateTab(initial, false);
+  }
+
+  window.addEventListener('hashchange', () => {
+    const name = location.hash.replace('#', '');
+    if (name === 'evolution' || name === 'roadmap') activateTab(name, false);
+  });
 </script>

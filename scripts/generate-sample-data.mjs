@@ -14,7 +14,7 @@ const T = [
   ['docker','Docker','tools','adopt','advanced','容器化工具','使用容器封装本地开发与部署环境','devops',0.40,'https://docs.docker.com/'],
   ['vscode','VS Code','tools','adopt','advanced','代码编辑器','主力开发环境，配置调试与扩展工作流','editor',0.65,'https://code.visualstudio.com/docs'],
   ['pnpm','pnpm','tools','adopt','advanced','包管理器','用于多项目依赖管理与磁盘空间优化','package-manager',0.90,'https://pnpm.io/'],
-  ['mise','mise','tools','trial','intermediate','运行时版本管理器','统一管理 Node、pnpm 等工具链版本','toolchain',0.30,'https://mise.jdx.dev/'],
+  ['mise','mise','tools','trial','intermediate','运行时版本管理器，用于统一项目与团队的工具链版本。\n\n通过配置文件固定 Node、pnpm 等运行时版本，减少本地开发与 CI/CD 之间的环境差异。\n\n- 支持多版本工具链切换\n- 可与项目目录和 CI/CD 配置集成\n- 适合替代分散的版本管理脚本','统一管理 Node、pnpm 等工具链版本','toolchain',0.30,'https://mise.jdx.dev/'],
   ['obsidian','Obsidian','tools','assess','intermediate','本地 Markdown 笔记工具','用于技术笔记与知识沉淀','notes',0.50,'https://help.obsidian.md/'],
   ['codex','Codex','tools','assess','beginner','AI 编程助手','探索 AI 辅助编码与自动化任务执行','ai,tool',0.80,'https://developers.openai.com/codex/'],
 
@@ -35,6 +35,37 @@ const T = [
   ['nextjs','Next.js','languages-and-frameworks','assess','beginner','React 全栈框架','调研服务端渲染与路由约定','frontend',0.45,'https://nextjs.org/docs'],
   ['cpp','C++','languages-and-frameworks','caution','intermediate','系统级编程语言','具备基础能力，当前路线暂不深入','language,system',0.70,'https://en.cppreference.com/'],
 ];
+
+const BLIP_NUMBERS = {
+  'ci-cd': 1,
+  ddd: 2,
+  tdd: 3,
+  rag: 4,
+  'agentic-workflow': 5,
+  solid: 6,
+  linux: 7,
+  postgresql: 8,
+  'github-actions': 9,
+  redis: 10,
+  aws: 11,
+  kubernetes: 12,
+  git: 13,
+  docker: 14,
+  vscode: 15,
+  pnpm: 16,
+  mise: 17,
+  obsidian: 18,
+  codex: 19,
+  python: 20,
+  typescript: 21,
+  javascript: 22,
+  'tailwind-css': 23,
+  react: 24,
+  astro: 25,
+  fastapi: 26,
+  nextjs: 27,
+  cpp: 28,
+};
 
 function buildHistory(ring) {
   if (ring === 'adopt') {
@@ -109,7 +140,13 @@ const radar = {
   date: '2026-11-27',
   title: 'Technology Radar',
   tagline: 'PERSONAL TECHNOLOGY LANDSCAPE · 2026',
-  blips: T.map(([id, , , , , , , , angle]) => ({ id, angle })),
+  baseVersion: 'Vol. 00',
+  removed: [],
+  blips: T.map(([id, , , , , , , , angle]) => ({
+    id,
+    number: BLIP_NUMBERS[id],
+    angle,
+  })),
 };
 
 writeFileSync(dataPath, `${JSON.stringify(radar, null, 2)}\n`, 'utf-8');

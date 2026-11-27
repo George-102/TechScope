@@ -2,31 +2,77 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Semantic tokens. Every color has an explicit paired "on" color
+   so contrast is guaranteed in both themes. No CSS override hacks. */
 :root {
   --surface: #ffffff;
   --surface-alt: #fafafa;
+  --surface-raised: #ffffff;
   --ink: #1a1a1a;
   --muted: #6b6b6b;
   --line: #e2e2e2;
+  --line-strong: #bdbdbd;
+  --accent: #d40047;
+  --accent-hover: #b0003b;
+  --on-accent: #ffffff;
+  --chip-bg: #1a1a1a;
+  --chip-fg: #ffffff;
+  --chip-border: #1a1a1a;
+  --nav-bg: #111111;
+  --nav-fg: #ffffff;
+  --nav-fg-muted: #a8a8a8;
+  --nav-hover-bg: #2a2a2a;
+  --nav-border: #4a4a4a;
   --radar-bg: #fafbfc;
-  --on-ink: #ffffff;
+  --radar-grid: #cccccc;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
   --surface: #1a1d24;
   --surface-alt: #14171d;
+  --surface-raised: #22262f;
   --ink: #f0f0f0;
   --muted: #9aa3b2;
   --line: #303640;
+  --line-strong: #4b5563;
+  --accent: #ff5c8a;
+  --accent-hover: #ff7aa1;
+  --on-accent: #111318;
+  --chip-bg: #f0f0f0;
+  --chip-fg: #111318;
+  --chip-border: #f0f0f0;
+  --nav-bg: #111111;
+  --nav-fg: #ffffff;
+  --nav-fg-muted: #a8a8a8;
+  --nav-hover-bg: #2a2a2a;
+  --nav-border: #4a4a4a;
   --radar-bg: #171a20;
-  --on-ink: #111318;
+  --radar-grid: #4b5563;
 }
 
 @theme {
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-raised: var(--surface-raised);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-accent: #d40047;
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-chip: var(--chip-bg);
+  --color-chip-fg: var(--chip-fg);
+  --color-chip-border: var(--chip-border);
+  --color-nav: var(--nav-bg);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-muted: var(--nav-fg-muted);
+  --color-nav-hover: var(--nav-hover-bg);
+  --color-nav-border: var(--nav-border);
+
   --color-techniques: #2e7d9a;
   --color-tools: #6b9e5c;
   --color-platforms: #d98b2b;
@@ -43,35 +89,256 @@ body {
   color: var(--ink);
 }
 
-a {
-  color: inherit;
+@layer base {
+  a {
+    color: inherit;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
 }
 
 ::selection {
-  background: #f4c7d5;
-  color: #1a1a1a;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.technology-description {
+  overflow-wrap: anywhere;
+}
+
+.technology-description > :first-child {
+  margin-top: 0;
+}
+
+.technology-description > :last-child {
+  margin-bottom: 0;
+}
+
+.technology-description p {
+  margin: 1rem 0;
+}
+
+.technology-description h1,
+.technology-description h2,
+.technology-description h3,
+.technology-description h4 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.technology-description ul,
+.technology-description ol {
+  margin: 1rem 0;
+  padding-left: 1.5rem;
+}
+
+.technology-description ul {
+  list-style: disc;
+}
+
+.technology-description ol {
+  list-style: decimal;
+}
+
+.technology-description li {
+  margin: 0.375rem 0;
+}
+
+.technology-description a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.technology-description a:hover {
+  color: var(--accent-hover);
+}
+
+.technology-description code {
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  padding: 0.1rem 0.3rem;
+  font-size: 0.875em;
+}
+
+.technology-description pre {
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  padding: 1rem;
+}
+
+.technology-description pre code {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.technology-description blockquote {
+  margin: 1rem 0;
+  border-left: 2px solid var(--line-strong);
+  padding-left: 1rem;
+  color: var(--muted);
+}
+
+.technology-description hr {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
 }
 
 [hidden] {
   display: none !important;
 }
 
-.dark .bg-white {
-  background-color: var(--surface) !important;
+@media (pointer: fine) {
+  html.micro-interactions-enabled a,
+  html.micro-interactions-enabled button {
+    transition:
+      transform var(--motion-fast) var(--ease-out),
+      border-color var(--motion-base) var(--ease-out),
+      background-color var(--motion-base) var(--ease-out),
+      color var(--motion-base) var(--ease-out),
+      box-shadow var(--motion-base) var(--ease-out);
+  }
+
+  html.micro-interactions-enabled button.is-hovered {
+    transform: translateY(-1px);
+  }
+
+  html.micro-interactions-enabled button:active {
+    transform: translateY(1px);
+  }
+
+  html.micro-interactions-enabled .micro-card {
+    transition:
+      transform var(--motion-base) var(--ease-out),
+      border-color var(--motion-base) var(--ease-out),
+      box-shadow var(--motion-base) var(--ease-out);
+  }
+
+  html.micro-interactions-enabled .micro-card:hover,
+  html.micro-interactions-enabled .micro-card.is-hovered {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 6px 8px color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+
+  .nav-link {
+    position: relative;
+  }
+
+  .nav-link::after {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.2rem;
+    left: 0.75rem;
+    height: 1px;
+    content: "";
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-base) var(--ease-out);
+  }
+
+  .nav-link:hover::after,
+  .nav-link.is-hovered::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  .brand-mark {
+    transition: transform var(--motion-base) var(--ease-out);
+  }
+
+  .brand:hover .brand-mark,
+  .brand.is-hovered .brand-mark {
+    transform: rotate(90deg) scale(1.15);
+  }
+
+  #radar-view {
+    --pointer-x: 50%;
+    --pointer-y: 50%;
+    position: relative;
+    isolation: isolate;
+  }
+
+  #radar-view::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    content: "";
+    pointer-events: none;
+    background: radial-gradient(
+      circle 190px at var(--pointer-x) var(--pointer-y),
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 72%
+    );
+    opacity: 0;
+    transition: opacity var(--motion-base) var(--ease-out);
+  }
+
+  #radar-view.has-pointer::before {
+    opacity: 1;
+  }
+
+  #radar-view > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .blip-visual {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      scale var(--motion-fast) var(--ease-out),
+      filter var(--motion-fast) var(--ease-out);
+  }
+
+  .blip:hover .blip-visual,
+  .blip:focus-visible .blip-visual,
+  .blip.is-hovered .blip-visual {
+    scale: 1.14;
+    filter: drop-shadow(0 0 5px var(--blip-color));
+  }
+
+  .quadrant-label {
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  .quadrant-label:hover,
+  .quadrant-label.is-hovered {
+    transform: translateY(-2px);
+  }
 }
 
-.dark .bg-\[\#fafafa\] {
-  background-color: var(--surface-alt) !important;
-}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 
-.dark .text-white {
-  color: var(--on-ink) !important;
-}
+  .blip-visual,
+  .micro-card,
+  .brand-mark,
+  .quadrant-label {
+    scale: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
 
-.dark header .text-white {
-  color: #ffffff !important;
-}
-
-.dark .shadow-sm {
-  box-shadow: none;
+  #radar-view::before {
+    display: none;
+  }
 }

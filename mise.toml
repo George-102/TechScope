@@ -22,9 +22,13 @@ run = "pnpm preview --host 127.0.0.1"
 description = "Astro 类型检查"
 run = "pnpm check"
 
+[tasks.test]
+description = "运行版本继承与雷达布局测试"
+run = "pnpm test"
+
 [tasks.verify]
-description = "类型检查 + 构建"
-run = "pnpm check && pnpm build"
+description = "类型检查 + 测试 + 构建"
+run = "pnpm check && pnpm test && pnpm build"
 
 [tasks.gen-data]
 description = "重新生成 28 条示例技术数据（会覆盖现有 Markdown）"

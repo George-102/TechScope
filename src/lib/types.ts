@@ -40,6 +40,7 @@ export interface TechnologyMeta {
 
 export interface BlipLayout {
   id: string;
+  number: number;
   angle: number;
 }
 
@@ -48,6 +49,8 @@ export interface RadarVersion {
   date: string;
   title: string;
   tagline: string;
+  baseVersion?: string;
+  removed?: string[];
   blips: BlipLayout[];
 }
 
@@ -96,14 +99,57 @@ export interface RoadmapData {
   items: RoadmapItem[];
 }
 
+export interface SnapshotBlipLayout extends BlipLayout {
+  ring: RingId;
+}
+
 export interface RadarSnapshot {
   version: string;
   date: string;
+  baseVersion?: string;
+  added: SnapshotBlipLayout[];
+  removed: string[];
   overrides: Record<string, RingId>;
+}
+
+export interface ResolvedRadarBlip extends BlipLayout {
+  ring: RingId;
+}
+
+export interface ResolvedRadarVersion {
+  version: string;
+  date: string;
+  baseVersion?: string;
+  blips: ResolvedRadarBlip[];
+}
+
+export type VersionChangeType =
+  | 'added'
+  | 'removed'
+  | 'moved-in'
+  | 'moved-out'
+  | 'unchanged';
+
+export interface VersionChange {
+  id: string;
+  type: VersionChangeType;
+  previousRing?: RingId;
+  ring?: RingId;
+}
+
+export interface VersionChanges {
+  previousVersion?: string;
+  added: VersionChange[];
+  removed: VersionChange[];
+  movedIn: VersionChange[];
+  movedOut: VersionChange[];
+  unchanged: VersionChange[];
+  byId: Record<string, VersionChange>;
 }
 
 export interface VersionOption {
   id: string;
+  slug: string;
   label: string;
   date: string;
   isCurrent: boolean;

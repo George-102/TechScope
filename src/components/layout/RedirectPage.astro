@@ -1,0 +1,24 @@
+---
+interface Props {
+  target: string;
+  title?: string;
+  label?: string;
+}
+
+const { target, title = 'TechScope', label = '继续' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={target} />
+    <title>{title}</title>
+    <script is:inline set:html={`location.replace(${JSON.stringify(target)});`}></script>
+  </head>
+  <body>
+    <p>正在前往 <a href={target}>{label}</a>…</p>
+  </body>
+</html>

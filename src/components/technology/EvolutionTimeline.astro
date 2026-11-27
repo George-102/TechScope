@@ -1,0 +1,150 @@
+---
+import StatCard from '../layout/StatCard.astro';
+import { getBlips, getEvolutionTimeline, loadCategories } from '../../lib/radar';
+
+const categories = loadCategories();
+const blips = await getBlips();
+const events = getEvolutionTimeline(blips);
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+
+const ringOrder = (id: string) =>
+  categories.rings.findIndex((ring) => ring.id === id);
+const ringLabel = (id: string) =>
+  categories.rings.find((ring) => ring.id === id)?.label ?? id;
+
+const upgrades = events.filter(
+  (event) => ringOrder(event.to) < ringOrder(event.from),
+).length;
+const downgrades = events.filter(
+  (event) => ringOrder(event.to) > ringOrder(event.from),
+).length;
+const affected = new Set(events.map((event) => event.blipId)).size;
+
+const groups = new Map<string, typeof events>();
+for (const event of events) {
+  const list = groups.get(event.date) ?? [];
+  list.push(event);
+  groups.set(event.date, list);
+}
+---
+
+<div>
+  <p class="mb-6 max-w-2xl text-sm leading-7 text-muted">
+    每次环状态变化都是一条可追溯的记录。时间线由各技术的 history 字段自动派生。
+  </p>
+
+  <section class="grid grid-cols-2 gap-4 md:grid-cols-4">
+    <StatCard value={events.length} label="状态变更" />
+    <StatCard value={affected} label="涉及技术" color="#2e7d9a" />
+    <StatCard value={upgrades} label="投入升级" color="#6b9e5c" />
+    <StatCard value={downgrades} label="投入降级" color="#d98b2b" />
+  </section>
+
+  <div class="mb-8 mt-10 flex flex-wrap items-center gap-2 border-b border-line pb-6">
+    <span class="mr-1 text-xs font-semibold text-muted">象限</span>
+    {categories.quadrants.map((quadrant) => (
+      <button
+        type="button"
+        data-evo-quadrant={quadrant.id}
+        aria-pressed="false"
+        class="rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted hover:border-line-strong"
+      >
+        {quadrant.label}
+      </button>
+    ))}
+    <label class="ml-auto flex items-center gap-2">
+      <span class="text-xs font-semibold text-muted">搜索</span>
+      <input
+        id="evo-search"
+        type="search"
+        placeholder="技术名或说明"
+        class="border border-line px-3 py-1.5 text-sm outline-none focus:border-accent"
+      />
+    </label>
+  </div>
+
+  <div class="space-y-10">
+    {[...groups.entries()].map(([date, items]) => (
+      <section data-evo-group>
+        <h2 class="mb-4 flex items-center gap-3 text-sm font-semibold">
+          <span class="text-accent">{date}</span>
+          <span class="h-px flex-1 bg-line"></span>
+          <span class="text-xs font-normal text-muted">{items.length} 项</span>
+        </h2>
+        <ol class="space-y-3">
+          {items.map((event) => {
+            const quadrant = categories.quadrants.find((item) => item.id === event.quadrant)!;
+            const rising = ringOrder(event.to) < ringOrder(event.from);
+            return (
+              <li
+                data-evo-event
+                data-quadrant={event.quadrant}
+                data-text={`${event.name} ${event.note} ${ringLabel(event.from)} ${ringLabel(event.to)}`}
+                class="flex flex-wrap items-start gap-4 border-l-2 bg-surface px-5 py-4 shadow-sm"
+                style={`border-color: ${quadrant.color}`}
+              >
+                <span
+                  class="mt-0.5 rounded-full px-2 py-0.5 text-[10px] font-medium text-[#111111]"
+                  style={`background-color: ${rising ? '#6b9e5c' : '#d98b2b'}`}
+                >
+                  {rising ? '升级' : '降级'}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <a
+                      href={`${base}technologies/${event.blipId}`}
+                      class="font-semibold hover:text-accent"
+                    >
+                      {event.name}
+                    </a>
+                    <span class="text-xs text-muted">
+                      {ringLabel(event.from)} → {ringLabel(event.to)}
+                    </span>
+                  </div>
+                  <p class="mt-1.5 text-xs leading-6 text-muted">{event.note}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+  </div>
+</div>
+
+<script>
+  const active = new Set<string>();
+  let query = '';
+
+  function applyEvo(): void {
+    document.querySelectorAll<HTMLElement>('[data-evo-event]').forEach((item) => {
+      const quadrantOk = !active.size || active.has(item.dataset.quadrant ?? '');
+      const textOk = !query || (item.dataset.text ?? '').toLowerCase().includes(query);
+      item.hidden = !(quadrantOk && textOk);
+    });
+    document.querySelectorAll<HTMLElement>('[data-evo-group]').forEach((group) => {
+      const items = Array.from(group.querySelectorAll<HTMLElement>('[data-evo-event]'));
+      group.hidden = items.every((item) => item.hidden);
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-evo-quadrant]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.evoQuadrant ?? '';
+      if (active.has(id)) active.delete(id);
+      else active.add(id);
+      button.className = `rounded-full border px-3 py-1 text-xs transition-colors ${
+        active.has(id)
+          ? 'border-chip-border bg-chip text-chip-fg'
+          : 'border-line bg-surface text-muted hover:border-line-strong'
+      }`;
+      button.setAttribute('aria-pressed', String(active.has(id)));
+      applyEvo();
+    });
+  });
+
+  document.getElementById('evo-search')?.addEventListener('input', (event) => {
+    query = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    applyEvo();
+  });
+</script>

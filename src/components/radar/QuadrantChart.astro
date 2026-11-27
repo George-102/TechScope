@@ -1,0 +1,164 @@
+---
+// Single-quadrant radar. Reuses the official BYOR geometry so the zoomed view
+// matches the main radar; every quadrant is oriented center-at-bottom-left
+// (top-right wedge), like the official quadrant pages.
+import type { Blip, CategoryData, QuadrantId, QuadrantMeta } from '../../lib/types';
+import { graphConfig } from '../../lib/thoughtworks/graphConfig';
+import RingCalculator from '../../lib/thoughtworks/ringCalculator';
+import { buildOfficialLayout } from '../../lib/thoughtworks/layout';
+import { toRadian } from '../../lib/thoughtworks/mathUtils';
+import { getGlobalBlipNumbers } from '../../lib/thoughtworks/numbering';
+
+interface Props {
+  blips: Blip[];
+  categories: CategoryData;
+  quadrant: QuadrantMeta;
+}
+
+const { blips, categories, quadrant } = Astro.props;
+
+const size = graphConfig.effectiveQuadrantWidth * 2; // 1056
+const CENTER = size / 2; // 528
+const ringCalculator = RingCalculator(categories.rings.length, CENTER);
+const positions = buildOfficialLayout(blips, categories);
+const positionById = new Map(positions.map((position) => [position.id, position]));
+const blipNumbers = getGlobalBlipNumbers(blips);
+
+const quadrantOrderById: Record<QuadrantId, string> = {
+  techniques: 'first',
+  platforms: 'second',
+  tools: 'third',
+  'languages-and-frameworks': 'fourth',
+};
+
+// Mirror the native quadrant into the top-right wedge.
+function toTopRight(x: number, y: number): { x: number; y: number } {
+  switch (quadrantOrderById[quadrant.id]) {
+    case 'first':
+      return { x: size - x, y };
+    case 'second':
+      return { x: size - x, y: size - y };
+    case 'fourth':
+      return { x, y: size - y };
+    default:
+      return { x, y };
+  }
+}
+
+function arcPath(inner: number, outer: number): string {
+  const a0 = 0;
+  const a1 = toRadian(-90);
+  const p = (r: number, a: number) => ({
+    x: CENTER + r * Math.cos(a),
+    y: CENTER + r * Math.sin(a),
+  });
+  const o1 = p(outer, a0);
+  const o2 = p(outer, a1);
+  const i2 = p(inner, a1);
+  const i1 = p(inner, a0);
+  return [
+    `M ${o1.x.toFixed(3)} ${o1.y.toFixed(3)}`,
+    `A ${outer} ${outer} 0 0 0 ${o2.x.toFixed(3)} ${o2.y.toFixed(3)}`,
+    `L ${i2.x.toFixed(3)} ${i2.y.toFixed(3)}`,
+    `A ${inner} ${inner} 0 0 1 ${i1.x.toFixed(3)} ${i1.y.toFixed(3)}`,
+    'Z',
+  ].join(' ');
+}
+
+const quadrantBlips = blips.filter((blip) => blip.quadrant === quadrant.id);
+const ringLabel = (id: string) =>
+  categories.rings.find((ring) => ring.id === id)?.label ?? id;
+---
+
+<svg
+  viewBox={`${CENTER} 0 ${CENTER} ${CENTER}`}
+  class="block h-auto w-full"
+  role="img"
+  aria-label={`${quadrant.label} 象限雷达图`}
+>
+  <rect
+    x={CENTER}
+    y="0"
+    width={CENTER}
+    height={CENTER}
+    style="fill: var(--radar-bg)"
+  />
+
+  {categories.rings.map((_, i) => (
+    <path
+      d={arcPath(
+        ringCalculator.getRingRadius(i),
+        ringCalculator.getRingRadius(i + 1),
+      )}
+      fill="none"
+      stroke="#cccccc"
+      stroke-width="1"
+    />
+  ))}
+
+  <line
+    x1={CENTER}
+    y1="0"
+    x2={CENTER}
+    y2={CENTER}
+    stroke="#cccccc"
+    stroke-width="1"
+  />
+  <line
+    x1={CENTER}
+    y1={CENTER}
+    x2={size}
+    y2={CENTER}
+    stroke="#cccccc"
+    stroke-width="1"
+  />
+
+  {quadrantBlips.map((blip) => {
+    const position = positionById.get(blip.id);
+    if (!position) return null;
+    const point = toTopRight(position.x, position.y);
+    return (
+      <g transform={`translate(${point.x - 18}, ${point.y - 18})`}>
+        <a
+          href={`#technology-${blip.id}`}
+          data-technology-link={blip.id}
+          aria-controls={`technology-${blip.id}`}
+          class="blip blip-link cursor-pointer outline-none"
+          style={`--blip-color: ${quadrant.color}`}
+          aria-label={`${blip.name}，${ringLabel(blip.ring)}，查看详情`}
+        >
+          <title>{`${blip.name} · ${ringLabel(blip.ring)}`}</title>
+          <g class="blip-visual">
+            <circle
+              cx="18"
+              cy="18"
+              r="12"
+              fill="#ffffff"
+              stroke={quadrant.color}
+              stroke-width="2.5"
+            />
+            {blip.isNew && (
+              <path
+                d="M18 36C8.07 36 0 27.93 0 18S8.07 0 18 0c9.92 0 18 8.07 18 18S27.93 36 18 36zM18 3.14C9.81 3.14 3.14 9.81 3.14 18S9.81 32.86 18 32.86S32.86 26.19 32.86 18S26.19 3.14 18 3.14z"
+                fill="none"
+                stroke={quadrant.color}
+                stroke-width="1.2"
+              />
+            )}
+            <text
+              x="18"
+              y="23"
+              text-anchor="middle"
+              font-size="12"
+              font-weight="bold"
+              fill={quadrant.color}
+              pointer-events="none"
+            >
+              {blipNumbers.get(blip.id) ?? ''}
+            </text>
+          </g>
+        </a>
+      </g>
+    );
+  })}
+</svg>

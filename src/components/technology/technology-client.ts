@@ -15,8 +15,8 @@ const state = {
 };
 
 function syncChips(): void {
-  const on = 'border-ink bg-ink text-white';
-  const off = 'border-line bg-white text-muted hover:border-muted';
+  const on = 'border-chip-border bg-chip text-chip-fg';
+  const off = 'border-line bg-surface text-muted hover:border-line-strong';
   document.querySelectorAll<HTMLButtonElement>('[data-tech-quadrant]').forEach((button) => {
     const active = state.quadrants.has(button.dataset.techQuadrant ?? '');
     button.className = `rounded-full border px-3 py-1 text-xs transition-colors ${active ? on : off}`;

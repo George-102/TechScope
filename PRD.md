@@ -154,6 +154,7 @@ export interface TechnologyMeta {
 // radar.json 中的布局条目
 export interface BlipLayout {
   id: string;
+  number: number;             // 跨版本固定编号
   angle: number;               // 0–1，环内相对角度；固定值保证 SSR/CSR 一致
 }
 
@@ -162,7 +163,22 @@ export interface RadarVersion {
   date: string;                // YYYY-MM-DD
   title: string;
   tagline?: string;
-  blips: BlipLayout[];
+  baseVersion?: string;        // 相邻上一版；首版省略
+  removed?: string[];          // 相对上一版移除的技术 id
+  blips: BlipLayout[];         // 当前版本完整节点列表
+}
+
+export interface SnapshotBlipLayout extends BlipLayout {
+  ring: RingId;                // 新增当期的初始环，避免历史随元数据漂移
+}
+
+export interface RadarSnapshot {
+  version: string;
+  date: string;
+  baseVersion?: string;
+  added: SnapshotBlipLayout[]; // 相对上一版新增
+  removed: string[];
+  overrides: Record<string, RingId>;
 }
 
 // 运行时合并结果
@@ -177,9 +193,11 @@ export interface Blip extends TechnologyMeta, BlipLayout {}
   "date": "2026-11-27",
   "title": "Technology Radar",
   "tagline": "PERSONAL TECHNOLOGY LANDSCAPE · 2026",
+  "baseVersion": "Vol. 00",
+  "removed": [],
   "blips": [
-    { "id": "python", "angle": 0.42 },
-    { "id": "docker", "angle": 0.18 }
+    { "id": "python", "number": 20, "angle": 0.42 },
+    { "id": "docker", "number": 14, "angle": 0.18 }
   ]
 }
 ```
@@ -231,11 +249,13 @@ tags: [backend, data, ai]
 
 `src/lib/radar.ts` 在构建时执行：
 
-1. 每个 `radar.json` 中的 `id` 必须存在对应 Markdown 文件。
+1. 每个版本中的 `id` 必须存在对应 Markdown 文件。
 2. `quadrant` / `ring` / `proficiency` 值必须在允许枚举内。
-3. `id` 全局唯一，`angle` 落在 `[0, 1]`。
-4. 统计各象限、各环数量，供 Overview 使用。
-5. 校验失败直接抛出，阻断构建。
+3. 同一版本内 `id` 与 `number` 唯一，`angle` 落在 `[0, 1]`。
+4. 同一技术跨版本必须保留原 `number`，且编号移除后不得分配给其他技术；当前版本不能静默遗漏继承项。
+5. `baseVersion` 必须存在且不能形成循环；所有快照必须位于当前版本的同一条线性继承链；新增、移除和覆盖项必须引用已登记技术。
+6. 统计各象限、各环数量，供 Overview 使用。
+7. 校验失败直接抛出，阻断构建。
 
 ### 5.6 版本快照
 
@@ -247,7 +267,9 @@ data/
     └── vol-02.json
 ```
 
-发布新版本时：复制当前 `radar.json` 与 `content/technologies/` 到快照目录，再更新当前数据。**禁止直接覆盖历史**。
+发布新版本时：先将当前版本转换为相对上一版的差异快照，再更新当前数据。历史快照通过 `baseVersion` 指向上一版，只记录 `added`、`removed` 和环状态 `overrides`；共同技术自动继承，不要求同环。**禁止直接覆盖历史或改动已发布技术的固定编号。**
+
+构建时从首版逐期解析。与上一版同象限、同环的技术复用原坐标；换环或换象限时保留编号并重新布局；新增节点避开同环已有节点。页面展示相对上一版的新增、移除、环内移动和不变数量。
 
 ---
 
@@ -269,7 +291,7 @@ data/
 - 环标注位于象限边界，由内到外：`Adopt · Trial · Assess · Caution`。
 - blip 坐标：`r = ringRadius - 40 + (indexInRing % 3) * 20`；`theta = quadrantStart + angle * 90°`。
 - `angle` 从 `radar.json` 读取；缺省时按同环索引均匀分布并加固定种子微小抖动，保证 SSR 与 CSR 输出一致，避免 hydration 错位。
-- 节点为圆形标记 + 象限内递增编号，半径 `9–11px`。
+- 节点使用跨版本固定的 `number`；同一技术在相邻版本中保持同编号，换环时移动位置但不重新编号。
 
 ### 6.2 交互清单
 

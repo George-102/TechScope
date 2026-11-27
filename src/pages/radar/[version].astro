@@ -1,0 +1,52 @@
+---
+import RadarView from '../../components/radar/RadarView.astro';
+import {
+  getRadarVersionData,
+  getVersionOptions,
+  loadCategories,
+  loadRadarVersion,
+  loadSnapshots,
+} from '../../lib/radar';
+import type { RadarVersion } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const snapshots = loadSnapshots();
+  return snapshots.map((snapshot) => ({
+    params: { version: snapshot.version.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') },
+    props: { snapshotId: snapshot.version },
+  }));
+}
+
+const { snapshotId } = Astro.props;
+const version = loadRadarVersion();
+const categories = loadCategories();
+const snapshots = loadSnapshots();
+const versionOptions = getVersionOptions(version, snapshots);
+
+const snapshot = snapshots.find((item) => item.version === snapshotId);
+if (!snapshot) throw new Error(`Unknown snapshot: ${snapshotId}`);
+
+const data = await getRadarVersionData(snapshot.version);
+
+// Visual metadata (tagline stays current, version/date reflect the snapshot).
+const snapshotVersion: RadarVersion = {
+  ...version,
+  version: snapshot.version,
+  date: snapshot.date,
+  baseVersion: snapshot.baseVersion,
+  removed: snapshot.removed,
+};
+
+const slug = snapshot.version.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+
+<RadarView
+  blips={data.blips}
+  positions={data.positions}
+  changes={data.changes}
+  removedBlips={data.removedBlips}
+  categories={categories}
+  version={snapshotVersion}
+  versionOptions={versionOptions}
+  activeSlug={slug}
+/>

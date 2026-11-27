@@ -1,143 +1,213 @@
 ---
-import {
-  CENTER,
-  VIEWBOX_SIZE,
-  blipToPoint,
-  quadrantStartAngle,
-  ringArcPath,
-} from '../../lib/geometry';
-import type { Blip, CategoryData } from '../../lib/types';
+// Radar geometry ported from thoughtworks/build-your-own-radar (AGPL-3.0).
+// Uses upstream graphConfig / ringCalculator / Chance-based blip placement.
+import type { Blip, CategoryData, VersionChangeType, VersionChanges } from '../../lib/types';
+import { graphConfig, QUADRANT_WREAPPERS } from '../../lib/thoughtworks/graphConfig';
+import RingCalculator from '../../lib/thoughtworks/ringCalculator';
+import type { OfficialBlipPosition } from '../../lib/thoughtworks/layout';
+import { toRadian } from '../../lib/thoughtworks/mathUtils';
+import { getGlobalBlipNumbers } from '../../lib/thoughtworks/numbering';
 
 interface Props {
   blips: Blip[];
   categories: CategoryData;
+  positions: OfficialBlipPosition[];
+  changes: VersionChanges['byId'];
 }
 
-const { blips, categories } = Astro.props;
+const { blips, categories, positions, changes } = Astro.props;
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 
-const backgroundByPosition = {
-  'top-left': { x: 0, y: 0 },
-  'top-right': { x: CENTER.x, y: 0 },
-  'bottom-left': { x: 0, y: CENTER.y },
-  'bottom-right': { x: CENTER.x, y: CENTER.y },
+const size = graphConfig.effectiveQuadrantWidth * 2; // 1056
+const CENTER = size / 2;
+const ringCalculator = RingCalculator(categories.rings.length, CENTER);
+
+const quadrantOrderById = {
+  techniques: 'first',
+  platforms: 'second',
+  tools: 'third',
+  'languages-and-frameworks': 'fourth',
+} as const;
+
+const rectCoordMap: Record<string, { x: number; y: number }> = {
+  first: { x: 0, y: 0 },
+  second: { x: 0, y: graphConfig.quadrantHeight + graphConfig.quadrantsGap },
+  third: { x: graphConfig.quadrantWidth + graphConfig.quadrantsGap, y: 0 },
+  fourth: {
+    x: graphConfig.quadrantWidth + graphConfig.quadrantsGap,
+    y: graphConfig.quadrantHeight + graphConfig.quadrantsGap,
+  },
 };
 
-function ringLabel(id: string): string {
-  return categories.rings.find((ring) => ring.id === id)?.label ?? id;
-}
+const positionById = new Map(positions.map((position) => [position.id, position]));
+const quadrantColor = (id: string) =>
+  categories.quadrants.find((item) => item.id === id)?.color ?? '#1a1a1a';
+const ringLabel = (id: string) =>
+  categories.rings.find((item) => item.id === id)?.label ?? id;
+const changeLabels: Record<VersionChangeType, string> = {
+  added: '新增',
+  removed: '移除',
+  'moved-in': '环内前进',
+  'moved-out': '环内外移',
+  unchanged: '无变化',
+};
 
-function blipNumber(blip: Blip): number {
-  return (
-    blips.filter((item) => item.quadrant === blip.quadrant).findIndex((item) => item.id === blip.id) + 1
-  );
+const blipNumbers = getGlobalBlipNumbers(blips);
+
+function arcPath(inner: number, outer: number, startAngle: number): string {
+  const a0 = toRadian(startAngle);
+  const a1 = toRadian(startAngle - 90);
+  const p = (r: number, a: number) => ({
+    x: CENTER + r * Math.cos(a),
+    y: CENTER + r * Math.sin(a),
+  });
+  const o1 = p(outer, a0);
+  const o2 = p(outer, a1);
+  const i2 = p(inner, a1);
+  const i1 = p(inner, a0);
+  return [
+    `M ${o1.x.toFixed(3)} ${o1.y.toFixed(3)}`,
+    `A ${outer} ${outer} 0 0 0 ${o2.x.toFixed(3)} ${o2.y.toFixed(3)}`,
+    `L ${i2.x.toFixed(3)} ${i2.y.toFixed(3)}`,
+    `A ${inner} ${inner} 0 0 1 ${i1.x.toFixed(3)} ${i1.y.toFixed(3)}`,
+    'Z',
+  ].join(' ');
 }
 ---
 
 <svg
   id="radar-svg"
-  viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
-  class="w-full max-w-3xl"
+  viewBox={`0 0 ${size} ${size}`}
+  class="mx-auto block w-full"
   role="img"
   aria-label="个人技术雷达图"
 >
-  {categories.quadrants.map((quadrant) => {
-    const bg = backgroundByPosition[quadrant.position];
-    return <rect x={bg.x} y={bg.y} width={CENTER.x} height={CENTER.y} style="fill: var(--radar-bg)" />;
-  })}
-
-  <line x1={CENTER.x} y1="0" x2={CENTER.x} y2={VIEWBOX_SIZE} stroke="#d8d8d8" stroke-width="1" />
-  <line x1="0" y1={CENTER.y} x2={VIEWBOX_SIZE} y2={CENTER.y} stroke="#d8d8d8" stroke-width="1" />
-
-  {categories.quadrants.flatMap((quadrant) =>
-    categories.rings.map((ring) => (
-      <path
-        d={ringArcPath(ring.radius, quadrantStartAngle(quadrant.id))}
-        fill="none"
-        stroke="#d8d8d8"
-        stroke-width="1"
-      />
-    )),
-  )}
-
-  {categories.quadrants.map((quadrant) => {
-    const isLeft = quadrant.position.includes('left');
-    const isTop = quadrant.position.includes('top');
+  {QUADRANT_WREAPPERS.map((wrapper) => {
+    const rect = rectCoordMap[wrapper.order];
     return (
-      <text
-        x={isLeft ? 16 : VIEWBOX_SIZE - 16}
-        y={isTop ? 28 : VIEWBOX_SIZE - 16}
-        text-anchor={isLeft ? 'start' : 'end'}
-        font-size="15"
-        font-weight="600"
-        fill={quadrant.color}
-      >
-        {quadrant.label}
-      </text>
+      <rect
+        x={rect.x}
+        y={rect.y}
+        width={graphConfig.quadrantWidth}
+        height={graphConfig.quadrantHeight}
+        style="fill: var(--radar-bg)"
+      />
     );
   })}
 
-  {categories.rings.map((ring) => (
-    <Fragment>
-      <text
-        x={CENTER.x - ring.radius + 6}
-        y={CENTER.y + 20}
-        font-size="11"
-        fill="#6b6b6b"
-      >
-        {ring.label}
-      </text>
-      <text
-        x={CENTER.x + ring.radius - 6}
-        y={CENTER.y + 20}
-        text-anchor="end"
-        font-size="11"
-        fill="#6b6b6b"
-      >
-        {ring.label}
-      </text>
-    </Fragment>
+  {QUADRANT_WREAPPERS.map((wrapper) => (
+    <g class={`quadrant-group quadrant-group-${wrapper.order}`}>
+      {categories.rings.map((_, i) => (
+        <path
+          d={arcPath(
+            ringCalculator.getRingRadius(i),
+            ringCalculator.getRingRadius(i + 1),
+            wrapper.startAngle,
+          )}
+          fill="none"
+          stroke="var(--radar-grid)"
+          stroke-width="1"
+        />
+      ))}
+    </g>
   ))}
 
+  <line x1={CENTER} y1={graphConfig.quadrantsGap / 2} x2={CENTER} y2={size - graphConfig.quadrantsGap / 2} stroke="var(--radar-grid)" stroke-width="1" />
+  <line x1={graphConfig.quadrantsGap / 2} y1={CENTER} x2={size - graphConfig.quadrantsGap / 2} y2={CENTER} stroke="var(--radar-grid)" stroke-width="1" />
+
+  {categories.quadrants.map((quadrant) => {
+    const order = quadrantOrderById[quadrant.id as keyof typeof quadrantOrderById];
+    const rect = rectCoordMap[order];
+    const left = order === 'first' || order === 'second';
+    return (
+      <a
+        href={`${base}radar/${quadrant.id}`}
+        class="quadrant-label cursor-pointer transition-opacity hover:opacity-60"
+        aria-label={`查看 ${quadrant.label} 象限详情`}
+      >
+        <title>查看 {quadrant.label} 象限详情</title>
+        <text
+          x={left ? rect.x + 18 : rect.x + graphConfig.quadrantWidth - 18}
+          y={order === 'first' || order === 'third' ? rect.y + 32 : rect.y + graphConfig.quadrantHeight - 16}
+          text-anchor={left ? 'start' : 'end'}
+          font-size="20"
+          font-weight="600"
+        >
+          <tspan style="fill: var(--ink)">{quadrant.label}</tspan>
+          <tspan fill={quadrant.color}> ›</tspan>
+        </text>
+      </a>
+    );
+  })}
+
+  {QUADRANT_WREAPPERS.map((wrapper) => {
+    const left = wrapper.order === 'first' || wrapper.order === 'second';
+    return categories.rings.map((ring, i) => {
+      const r =
+        (ringCalculator.getRingRadius(i) + ringCalculator.getRingRadius(i + 1)) / 2;
+      const x = left ? CENTER - r : CENTER + r;
+      return (
+        <text
+          x={x}
+          y={CENTER + 22}
+          text-anchor="middle"
+          font-size="14"
+          font-weight="600"
+          style="fill: var(--muted)"
+        >
+          {ring.label}
+        </text>
+      );
+    });
+  })}
+
   {blips.map((blip) => {
-    const point = blipToPoint(blip, blips, categories.rings);
-    const color = categories.quadrants.find((item) => item.id === blip.quadrant)!.color;
+    const position = positionById.get(blip.id);
+    if (!position) return null;
+    const color = quadrantColor(blip.quadrant);
+    const changeType = changes[blip.id]?.type ?? 'unchanged';
+    const isAdded = changeType === 'added';
+    const isMoved = changeType === 'moved-in' || changeType === 'moved-out';
     return (
       <g
         class="blip cursor-pointer outline-none"
         data-id={blip.id}
-        data-x={point.x}
-        data-y={point.y}
-        data-name={blip.name}
+        data-change={changeType}
+        data-x={position.x}
+        data-y={position.y}
         data-ring={blip.ring}
         data-quadrant={blip.quadrant}
+        data-name={blip.name}
         data-description={blip.description}
         data-tags={blip.tags.join(',')}
+        style={`--blip-color: ${color}`}
         tabindex="0"
         role="button"
-        aria-label={`${blip.name}，${ringLabel(blip.ring)}`}
+        aria-label={`${blip.number}. ${blip.name}，${ringLabel(blip.ring)}，${changeLabels[changeType]}`}
+        transform={`translate(${position.x - 18}, ${position.y - 18})`}
       >
-        <circle
-          cx={point.x}
-          cy={point.y}
-          r={blip.isNew ? 12 : 10}
-          fill={color}
-          stroke="#ffffff"
-          stroke-width="2"
-        />
-        {blip.isNew && (
-          <circle cx={point.x} cy={point.y} r="4" fill="none" stroke="#ffffff" stroke-width="1" />
-        )}
-        <text
-          x={point.x}
-          y={point.y + 3.5}
-          text-anchor="middle"
-          font-size="10"
-          font-weight="600"
-          fill="#ffffff"
-          pointer-events="none"
-        >
-          {blipNumber(blip)}
-        </text>
+        <g class="blip-visual">
+          <circle cx="18" cy="18" r="12" fill={isMoved ? color : '#ffffff'} stroke={color} stroke-width="2.5" />
+          {isAdded && (
+            <path
+              d="M18 36C8.07 36 0 27.93 0 18S8.07 0 18 0c9.92 0 18 8.07 18 18S27.93 36 18 36zM18 3.14C9.81 3.14 3.14 9.81 3.14 18S9.81 32.86 18 32.86S32.86 26.19 32.86 18S26.19 3.14 18 3.14z"
+              fill="none"
+              stroke={color}
+              stroke-width="1.2"
+            />
+          )}
+          <text
+            x="18"
+            y="23"
+            text-anchor="middle"
+            font-size="12"
+            font-weight="bold"
+            fill={isMoved ? '#ffffff' : color}
+            pointer-events="none"
+          >
+            {blipNumbers.get(blip.id) ?? ''}
+          </text>
+        </g>
       </g>
     );
   })}

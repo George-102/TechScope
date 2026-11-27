@@ -1,18 +1,23 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import type {
   Blip,
   CategoryData,
   RadarVersion,
   RingId,
   QuadrantId,
-  Proficiency,
   RoadmapData,
   RadarSnapshot,
+  ResolvedRadarVersion,
   VersionOption,
+  VersionChanges,
   TimelineEvent,
 } from './types';
+import { buildOfficialLayout } from './thoughtworks/layout';
+import type { OfficialBlipPosition } from './thoughtworks/layout';
+import { compareRadarVersions, resolveRadarVersions } from './versioning';
+import { assertUniqueTechnologyIds } from './technology-schema';
 
 const QUADRANT_IDS: QuadrantId[] = [
   'techniques',
@@ -21,12 +26,6 @@ const QUADRANT_IDS: QuadrantId[] = [
   'languages-and-frameworks',
 ];
 const RING_IDS: RingId[] = ['adopt', 'trial', 'assess', 'caution'];
-const PROFICIENCY_IDS: Proficiency[] = [
-  'beginner',
-  'intermediate',
-  'advanced',
-  'expert',
-];
 
 function readJson<T>(...segments: string[]): T {
   const absolute = resolve(process.cwd(), 'src', 'data', ...segments);
@@ -41,42 +40,87 @@ export function loadCategories(): CategoryData {
   return readJson<CategoryData>('categories.json');
 }
 
-export async function getBlips(): Promise<Blip[]> {
-  const version = loadRadarVersion();
+export interface RadarVersionData {
+  version: ResolvedRadarVersion;
+  blips: Blip[];
+  positions: OfficialBlipPosition[];
+  changes: VersionChanges;
+  removedBlips: Blip[];
+}
+
+export async function getTechnologyEntries(): Promise<CollectionEntry<'technologies'>[]> {
   const entries = await getCollection('technologies');
+  assertUniqueTechnologyIds(entries);
+  return entries;
+}
+
+function mergeVersionBlips(
+  version: ResolvedRadarVersion,
+  entries: CollectionEntry<'technologies'>[],
+): Blip[] {
   const byId = new Map(entries.map((entry) => [entry.data.id, entry]));
-  const seen = new Set<string>();
-
-  const blips = version.blips.map((layout) => {
-    if (seen.has(layout.id)) {
-      throw new Error(`Duplicate blip id in radar.json: ${layout.id}`);
-    }
-    seen.add(layout.id);
-    if (layout.angle < 0 || layout.angle > 1) {
-      throw new Error(`Blip angle out of range [0, 1]: ${layout.id}`);
-    }
-    const entry = byId.get(layout.id);
+  return version.blips.map((blip) => {
+    const entry = byId.get(blip.id);
     if (!entry) {
-      throw new Error(
-        `No technology markdown found for radar blip: ${layout.id}`,
-      );
+      throw new Error(`No technology markdown found for radar blip: ${blip.id}`);
     }
-    const data = entry.data;
-    if (!QUADRANT_IDS.includes(data.quadrant)) {
-      throw new Error(`Invalid quadrant for ${layout.id}: ${data.quadrant}`);
-    }
-    if (!RING_IDS.includes(data.ring)) {
-      throw new Error(`Invalid ring for ${layout.id}: ${data.ring}`);
-    }
-    if (!PROFICIENCY_IDS.includes(data.proficiency)) {
-      throw new Error(
-        `Invalid proficiency for ${layout.id}: ${data.proficiency}`,
-      );
-    }
-    return { ...data, ...layout } as Blip;
+    return { ...entry.data, ...blip } as Blip;
   });
+}
 
-  return blips;
+async function resolveVersions() {
+  const current = loadRadarVersion();
+  const snapshots = loadSnapshots();
+  const entries = await getTechnologyEntries();
+  const technologyRings = new Map(
+    entries.map((entry) => [entry.data.id, entry.data.ring]),
+  );
+  const versions = resolveRadarVersions({
+    current,
+    snapshots,
+    technologyRings,
+  });
+  return { current, entries, versions };
+}
+
+export async function getBlips(): Promise<Blip[]> {
+  const { current, entries, versions } = await resolveVersions();
+  const version = versions.find((item) => item.version === current.version);
+  if (!version) throw new Error(`Missing current radar version: ${current.version}`);
+  return mergeVersionBlips(version, entries);
+}
+
+export async function getRadarVersions(): Promise<RadarVersionData[]> {
+  const categories = loadCategories();
+  const { entries, versions } = await resolveVersions();
+  let previousVersion: ResolvedRadarVersion | undefined;
+  let previousBlips: Blip[] = [];
+  let previousPositions: ReadonlyMap<string, OfficialBlipPosition> = new Map();
+
+  return versions.map((version) => {
+    const blips = mergeVersionBlips(version, entries);
+    const positions = buildOfficialLayout(blips, categories, previousPositions);
+    const changes = compareRadarVersions(previousVersion, version);
+    const removedBlips = changes.removed.flatMap((change) => {
+      const blip = previousBlips.find((item) => item.id === change.id);
+      return blip ? [blip] : [];
+    });
+    previousVersion = version;
+    previousBlips = blips;
+    previousPositions = new Map(
+      positions.map((position) => [position.id, position]),
+    );
+    return { version, blips, positions, changes, removedBlips };
+  });
+}
+
+export async function getRadarVersionData(
+  versionName: string,
+): Promise<RadarVersionData> {
+  const versions = await getRadarVersions();
+  const version = versions.find((item) => item.version.version === versionName);
+  if (!version) throw new Error(`Unknown radar version: ${versionName}`);
+  return version;
 }
 
 export function getQuadrantCounts(blips: Blip[]): Record<QuadrantId, number> {
@@ -129,32 +173,33 @@ export function getVersionOptions(
   version: RadarVersion,
   snapshots: RadarSnapshot[],
 ): VersionOption[] {
+  const slugify = (value: string) =>
+    value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
   return [
     {
       id: 'current',
+      slug: 'current',
       label: version.version,
       date: version.date,
       isCurrent: true,
     },
-    ...snapshots.map((snapshot) => ({
-      id: snapshot.version,
-      label: snapshot.version,
-      date: snapshot.date,
-      isCurrent: false,
-    })),
+    ...[...snapshots]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map((snapshot) => ({
+        id: snapshot.version,
+        slug: slugify(snapshot.version),
+        label: snapshot.version,
+        date: snapshot.date,
+        isCurrent: false,
+      })),
   ];
 }
 
-export function applySnapshot(
-  blips: Blip[],
-  snapshot?: RadarSnapshot,
-): Blip[] {
-  if (!snapshot) return blips;
-  return blips.map((blip) =>
-    snapshot.overrides[blip.id]
-      ? { ...blip, ring: snapshot.overrides[blip.id] }
-      : blip,
-  );
+export function getVersionBySlug(slug: string) {
+  const version = loadRadarVersion();
+  const options = getVersionOptions(version, loadSnapshots());
+  return options.find((option) => option.slug === slug);
 }
 
 export function getEvolutionTimeline(blips: Blip[]): TimelineEvent[] {

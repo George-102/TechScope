@@ -1,18 +1,80 @@
 {
   "version": "Vol. 00",
   "date": "2026-05-01",
-  "overrides": {
-    "python": "trial",
-    "typescript": "trial",
-    "docker": "trial",
-    "ci-cd": "trial",
-    "tailwind-css": "trial",
-    "ddd": "assess",
-    "tdd": "assess",
-    "mise": "assess",
-    "postgresql": "assess",
-    "react": "assess",
-    "astro": "assess",
-    "fastapi": "assess"
-  }
+  "added": [
+    {
+      "id": "ci-cd",
+      "number": 1,
+      "angle": 0.2,
+      "ring": "trial"
+    },
+    {
+      "id": "ddd",
+      "number": 2,
+      "angle": 0.35,
+      "ring": "assess"
+    },
+    {
+      "id": "tdd",
+      "number": 3,
+      "angle": 0.65,
+      "ring": "assess"
+    },
+    {
+      "id": "docker",
+      "number": 14,
+      "angle": 0.4,
+      "ring": "trial"
+    },
+    {
+      "id": "mise",
+      "number": 17,
+      "angle": 0.3,
+      "ring": "assess"
+    },
+    {
+      "id": "postgresql",
+      "number": 8,
+      "angle": 0.25,
+      "ring": "assess"
+    },
+    {
+      "id": "python",
+      "number": 20,
+      "angle": 0.15,
+      "ring": "trial"
+    },
+    {
+      "id": "typescript",
+      "number": 21,
+      "angle": 0.4,
+      "ring": "trial"
+    },
+    {
+      "id": "tailwind-css",
+      "number": 23,
+      "angle": 0.9,
+      "ring": "trial"
+    },
+    {
+      "id": "react",
+      "number": 24,
+      "angle": 0.2,
+      "ring": "assess"
+    },
+    {
+      "id": "astro",
+      "number": 25,
+      "angle": 0.55,
+      "ring": "assess"
+    },
+    {
+      "id": "fastapi",
+      "number": 26,
+      "angle": 0.85,
+      "ring": "assess"
+    }
+  ],
+  "removed": [],
+  "overrides": {}
 }

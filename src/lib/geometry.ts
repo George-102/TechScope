@@ -52,9 +52,14 @@ export function blipToPoint(
   blips: Blip[],
   rings: RingMeta[],
 ): Point {
+  const ringIndex = rings.findIndex((item) => item.id === blip.ring);
   const outerRadius = getRingRadius(rings, blip.ring);
+  const innerRadius = ringIndex === 0 ? 0 : rings[ringIndex - 1].radius;
   const index = getRingIndexInQuadrant(blips, blip);
-  const radius = outerRadius - 40 + (index % 3) * 20;
+  // Keep the whole blip circle (max radius 18) inside its ring band.
+  const margin = 24;
+  const span = outerRadius - innerRadius - margin * 2;
+  const radius = innerRadius + margin + (span / 2) * (index % 3);
   const start = QUADRANT_START_ANGLE[blip.quadrant];
   const clamped = Math.min(0.98, Math.max(0.02, blip.angle));
   const theta = ((start + clamped * 90) * Math.PI) / 180;
