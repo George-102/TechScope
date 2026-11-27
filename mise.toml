@@ -1,0 +1,31 @@
+[tools]
+node = "22.22.2"
+pnpm = "10"
+
+[tasks.install]
+description = "安装项目依赖"
+run = "pnpm install"
+
+[tasks.dev]
+description = "启动本地开发服务器 (127.0.0.1:4321)"
+run = "pnpm dev --host 127.0.0.1"
+
+[tasks.build]
+description = "构建静态站点到 dist/"
+run = "pnpm build"
+
+[tasks.preview]
+description = "本地预览构建产物"
+run = "pnpm preview --host 127.0.0.1"
+
+[tasks.check]
+description = "Astro 类型检查"
+run = "pnpm check"
+
+[tasks.verify]
+description = "类型检查 + 构建"
+run = "pnpm check && pnpm build"
+
+[tasks.gen-data]
+description = "重新生成 28 条示例技术数据（会覆盖现有 Markdown）"
+run = "node scripts/generate-sample-data.mjs"

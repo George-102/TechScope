@@ -1,0 +1,18 @@
+{
+  "version": "Vol. 00",
+  "date": "2026-05-01",
+  "overrides": {
+    "python": "trial",
+    "typescript": "trial",
+    "docker": "trial",
+    "ci-cd": "trial",
+    "tailwind-css": "trial",
+    "ddd": "assess",
+    "tdd": "assess",
+    "mise": "assess",
+    "postgresql": "assess",
+    "react": "assess",
+    "astro": "assess",
+    "fastapi": "assess"
+  }
+}

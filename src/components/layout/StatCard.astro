@@ -1,0 +1,14 @@
+---
+interface Props {
+  value: string | number;
+  label: string;
+  color?: string;
+}
+
+const { value, label, color = '#1a1a1a' } = Astro.props;
+---
+
+<div class="border-t-4 bg-white px-5 py-4 shadow-sm" style={`border-top-color: ${color}`}>
+  <div class="text-3xl font-semibold tabular-nums">{value}</div>
+  <div class="mt-1 text-sm text-muted">{label}</div>
+</div>

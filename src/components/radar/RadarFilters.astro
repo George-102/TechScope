@@ -1,0 +1,73 @@
+---
+import type { CategoryData } from '../../lib/types';
+
+interface Props {
+  categories: CategoryData;
+}
+
+const { categories } = Astro.props;
+const chipBase =
+  'rounded-full border px-3 py-1 text-xs transition-colors';
+const chipOn = 'border-ink bg-ink text-white';
+---
+
+<div class="mb-6 space-y-4 border-b border-line pb-6">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="mr-1 w-10 text-xs font-semibold text-muted">象限</span>
+    {categories.quadrants.map((quadrant) => (
+      <button
+        type="button"
+        data-quadrant={quadrant.id}
+        data-active="true"
+        aria-pressed="true"
+        class:list={[chipBase, chipOn]}
+      >
+        {quadrant.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="mr-1 w-10 text-xs font-semibold text-muted">环</span>
+    {categories.rings.map((ring) => (
+      <button
+        type="button"
+        data-ring={ring.id}
+        data-active="true"
+        aria-pressed="true"
+        class:list={[chipBase, chipOn]}
+      >
+        {ring.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="flex flex-wrap items-center gap-4">
+    <label class="flex flex-1 items-center gap-2 sm:max-w-xs">
+      <span class="text-xs font-semibold text-muted">搜索</span>
+      <input
+        id="radar-search"
+        type="search"
+        placeholder="技术名、描述或标签"
+        class="w-full border border-line px-3 py-1.5 text-sm outline-none focus:border-accent"
+      />
+    </label>
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-view="radar"
+        class="rounded border border-ink bg-ink px-3 py-1.5 text-xs text-white"
+      >
+        雷达图
+      </button>
+      <button
+        type="button"
+        data-view="list"
+        class="rounded border border-line px-3 py-1.5 text-xs text-muted hover:border-muted"
+      >
+        列表
+      </button>
+    </div>
+    <span id="visible-count" class="ml-auto text-xs text-muted"></span>
+  </div>
+</div>

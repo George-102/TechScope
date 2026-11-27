@@ -1,0 +1,120 @@
+{
+  "version": "Vol. 01",
+  "date": "2026-11-27",
+  "title": "Technology Radar",
+  "tagline": "PERSONAL TECHNOLOGY LANDSCAPE · 2026",
+  "blips": [
+    {
+      "id": "ci-cd",
+      "angle": 0.2
+    },
+    {
+      "id": "ddd",
+      "angle": 0.35
+    },
+    {
+      "id": "tdd",
+      "angle": 0.65
+    },
+    {
+      "id": "rag",
+      "angle": 0.25
+    },
+    {
+      "id": "agentic-workflow",
+      "angle": 0.55
+    },
+    {
+      "id": "solid",
+      "angle": 0.8
+    },
+    {
+      "id": "git",
+      "angle": 0.15
+    },
+    {
+      "id": "docker",
+      "angle": 0.4
+    },
+    {
+      "id": "vscode",
+      "angle": 0.65
+    },
+    {
+      "id": "pnpm",
+      "angle": 0.9
+    },
+    {
+      "id": "mise",
+      "angle": 0.3
+    },
+    {
+      "id": "obsidian",
+      "angle": 0.5
+    },
+    {
+      "id": "codex",
+      "angle": 0.8
+    },
+    {
+      "id": "linux",
+      "angle": 0.5
+    },
+    {
+      "id": "postgresql",
+      "angle": 0.25
+    },
+    {
+      "id": "github-actions",
+      "angle": 0.7
+    },
+    {
+      "id": "redis",
+      "angle": 0.4
+    },
+    {
+      "id": "aws",
+      "angle": 0.75
+    },
+    {
+      "id": "kubernetes",
+      "angle": 0.55
+    },
+    {
+      "id": "python",
+      "angle": 0.15
+    },
+    {
+      "id": "typescript",
+      "angle": 0.4
+    },
+    {
+      "id": "javascript",
+      "angle": 0.65
+    },
+    {
+      "id": "tailwind-css",
+      "angle": 0.9
+    },
+    {
+      "id": "react",
+      "angle": 0.2
+    },
+    {
+      "id": "astro",
+      "angle": 0.55
+    },
+    {
+      "id": "fastapi",
+      "angle": 0.85
+    },
+    {
+      "id": "nextjs",
+      "angle": 0.45
+    },
+    {
+      "id": "cpp",
+      "angle": 0.7
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --surface: #ffffff;
+  --surface-alt: #fafafa;
+  --ink: #1a1a1a;
+  --muted: #6b6b6b;
+  --line: #e2e2e2;
+  --radar-bg: #fafbfc;
+  --on-ink: #ffffff;
+}
+
+.dark {
+  --surface: #1a1d24;
+  --surface-alt: #14171d;
+  --ink: #f0f0f0;
+  --muted: #9aa3b2;
+  --line: #303640;
+  --radar-bg: #171a20;
+  --on-ink: #111318;
+}
+
+@theme {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: #d40047;
+  --color-techniques: #2e7d9a;
+  --color-tools: #6b9e5c;
+  --color-platforms: #d98b2b;
+  --color-languages: #c6457a;
+}
+
+html {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: #f4c7d5;
+  color: #1a1a1a;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.dark .bg-white {
+  background-color: var(--surface) !important;
+}
+
+.dark .bg-\[\#fafafa\] {
+  background-color: var(--surface-alt) !important;
+}
+
+.dark .text-white {
+  color: var(--on-ink) !important;
+}
+
+.dark header .text-white {
+  color: #ffffff !important;
+}
+
+.dark .shadow-sm {
+  box-shadow: none;
+}

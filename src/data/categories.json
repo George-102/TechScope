@@ -1,0 +1,40 @@
+{
+  "quadrants": [
+    {
+      "id": "techniques",
+      "label": "技术实践",
+      "color": "#2E7D9A",
+      "position": "top-left"
+    },
+    {
+      "id": "tools",
+      "label": "工具",
+      "color": "#6B9E5C",
+      "position": "top-right"
+    },
+    {
+      "id": "platforms",
+      "label": "平台与基础设施",
+      "color": "#D98B2B",
+      "position": "bottom-left"
+    },
+    {
+      "id": "languages-and-frameworks",
+      "label": "语言与框架",
+      "color": "#C6457A",
+      "position": "bottom-right"
+    }
+  ],
+  "rings": [
+    { "id": "adopt", "label": "熟练应用", "radius": 80 },
+    { "id": "trial", "label": "实践验证", "radius": 160 },
+    { "id": "assess", "label": "学习研究", "radius": 240 },
+    { "id": "caution", "label": "暂缓投入", "radius": 320 }
+  ],
+  "proficiencies": [
+    { "id": "beginner", "label": "入门" },
+    { "id": "intermediate", "label": "进阶" },
+    { "id": "advanced", "label": "熟练" },
+    { "id": "expert", "label": "精通" }
+  ]
+}
