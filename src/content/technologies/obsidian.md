@@ -1,23 +1,11 @@
 ---
-id: "obsidian"
 name: "Obsidian"
 quadrant: tools
-ring: assess
-proficiency: intermediate
-description: "本地 Markdown 笔记工具"
-experience: "用于技术笔记与知识沉淀"
-evidence: [{"type":"github","title":"Obsidian 实践项目","url":"https://github.com/George-102"}]
-resources: [{"type":"doc","title":"Obsidian 官方文档","url":"https://help.obsidian.md/"}]
-lastUpdated: "2026-11-27"
-isNew: true
-history: [{"date":"2026-01","ring":"assess","note":"正在调研原理与适用场景"}]
-tags: ["notes"]
+ring: adopt
+description: "本地 Markdown 笔记工具，用于技术知识沉淀"
+lastUpdated: "2026-11-28"
 ---
 
-## Overview
+Obsidian 已从一个纯粹的本地 Markdown 编辑器，演变为了一个高度可定制的、本地优先的“第二大脑”与知识管理平台。我们将其保留在采纳（Adopt）环，因为它将开发者碎片化的文档需求（工作日志、架构决策记录 ADR、代码库笔记和任务跟踪）整合到了一个快速、离线可用的工具链中。Obsidian 采用纯文本格式，天生对 Git 友好且具备未来适应性。它还通过双向链接和图谱视图增加了一层个人知识管理能力，而这在标准 Wiki 中通常是缺失的。
 
-本地 Markdown 笔记工具。用于技术笔记与知识沉淀。
-
-## Next Steps
-
-- 完成一个可运行的小项目，再决定是否进入 Trial。
+对于希望标准化个人或项目文档的团队来说，Obsidian 已成为我们推荐的默认选项。在复杂的、多语言的微服务环境中，当开发者需要梳理跨服务依赖关系并保留架构上下文时，它特别有用。最重要的是，它支持丰富的插件生态（如 Dataview、Excalidraw、Git），且不会将你的数据锁定在专有格式中，因此团队无需一次性完成所有迁移。

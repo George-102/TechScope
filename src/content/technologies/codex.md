@@ -1,23 +1,11 @@
 ---
-id: "codex"
 name: "Codex"
 quadrant: tools
-ring: assess
-proficiency: beginner
-description: "AI 编程助手"
-experience: "探索 AI 辅助编码与自动化任务执行"
-evidence: [{"type":"github","title":"Codex 实践项目","url":"https://github.com/George-102"}]
-resources: [{"type":"doc","title":"Codex 官方文档","url":"https://developers.openai.com/codex/"}]
-lastUpdated: "2026-11-27"
-isNew: true
-history: [{"date":"2026-01","ring":"assess","note":"正在调研原理与适用场景"}]
-tags: ["ai","tool"]
+ring: adopt
+description: "AI 编程助手，用于辅助编码与自动化任务"
+lastUpdated: "2026-11-28"
 ---
 
-## Overview
+Codex 已从代码补全工具扩展为能够执行任务级修改的编程助手。我们将其提升到采纳（Adopt）环，因为在边界清晰、结果可验证的任务中，它已经能够稳定减少重复劳动。
 
-AI 编程助手。探索 AI 辅助编码与自动化任务执行。
-
-## Next Steps
-
-- 完成一个可运行的小项目，再决定是否进入 Trial。
+使用时应把生成结果视为待审查的补丁：明确任务范围、保留测试与类型检查，并要求人工复核关键逻辑。对于安全敏感或需求模糊的场景，仍需谨慎控制自动化程度。

@@ -91,7 +91,7 @@ window.addEventListener('scroll', () => {
 document.querySelectorAll<HTMLDetailsElement>('[data-technology-details]').forEach((details) => {
   const indicator = details.querySelector<HTMLElement>('[data-details-indicator]');
   const syncIndicator = () => {
-    if (indicator) indicator.textContent = details.open ? '收起' : '展开';
+    if (indicator) indicator.textContent = details.open ? '收起' : '展开更多';
   };
   details.addEventListener('toggle', syncIndicator);
   syncIndicator();

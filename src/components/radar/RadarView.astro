@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RadarChart from './RadarChart.astro';
 import StatCard from '../layout/StatCard.astro';
-import { getRecentUpdates, getRingCounts } from '../../lib/radar';
+import { getRecentUpdates, getRingCounts, getTechnologyBodyHtml } from '../../lib/radar';
 import { renderMarkdown } from '../../lib/markdown';
 import type { Blip, CategoryData, RadarVersion, VersionChanges, VersionOption } from '../../lib/types';
 import type { OfficialBlipPosition } from '../../lib/thoughtworks/layout';
@@ -29,6 +29,7 @@ const ringLabel = (id: string) =>
 
 const ringCounts = getRingCounts(blips);
 const recent = getRecentUpdates(blips, 5);
+const bodies = await getTechnologyBodyHtml();
 const versionSummary = changes.previousVersion
   ? `基于 ${changes.previousVersion} 更新：新增 ${changes.added.length} · 移除 ${changes.removed.length} · 环内移动 ${changes.movedIn.length + changes.movedOut.length} · 不变 ${changes.unchanged.length}`
   : `首版雷达：${changes.added.length} 项技术。`;
@@ -49,7 +50,7 @@ const payload = {
     name: blip.name,
     quadrant: blip.quadrant,
     ring: blip.ring,
-    descriptionHtml: renderMarkdown(blip.description),
+    descriptionHtml: bodies.get(blip.id) ?? renderMarkdown(blip.description),
     history: blip.history,
   })),
   quadrants: categories.quadrants.map(({ id, label }) => ({ id, label })),

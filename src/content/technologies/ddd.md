@@ -1,23 +1,11 @@
 ---
-id: "ddd"
-name: "DDD"
+name: "DDD (Domain-Driven Design)"
 quadrant: techniques
 ring: trial
-proficiency: intermediate
-description: "领域驱动设计"
-experience: "在业务项目中尝试限界上下文与聚合划分"
-evidence: [{"type":"github","title":"DDD 实践项目","url":"https://github.com/George-102"}]
-resources: [{"type":"doc","title":"DDD 官方文档","url":"https://www.domainlanguage.com/ddd/"}]
-lastUpdated: "2026-11-27"
-isNew: false
-history: [{"date":"2025-11","ring":"assess","note":"完成调研与小型试验"},{"date":"2026-06","ring":"trial","note":"开始在项目中使用并验证最佳实践"}]
-tags: ["architecture"]
+description: "领域驱动设计，强调限界上下文与聚合划分"
+lastUpdated: "2026-11-28"
 ---
 
-## Overview
+领域驱动设计是应对复杂业务边界的重要方法。限界上下文、聚合与领域事件提供了共同语言，我们保持其在试验（Trial）环，在真实需求中验证建模收益。
 
-领域驱动设计。在业务项目中尝试限界上下文与聚合划分。
-
-## Next Steps
-
-- 扩大使用范围，整理适用场景与踩坑记录。
+DDD 不适合机械套用：如果业务规则简单或团队缺少领域专家，完整的方法论仪式可能得不偿失。建议从识别变化点和边界开始，用可验证的模型改进而不是术语数量衡量成效。

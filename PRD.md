@@ -2,6 +2,8 @@
 
 > 个人技术雷达（Personal Technology Radar）产品需求与数据模型定义
 > 日期：2026-11-27 · 基线：`thought.md` · 状态：待评审
+>
+> 注：数据模型已简化。当前实际字段以 `DATA_GUIDE.md` 为准：仅 `name` / `quadrant` / `ring` / `description` / `lastUpdated`，`id` 由文件名派生，`history` 由版本链自动派生；不再使用 proficiency / evidence / experience / tags / isNew / 手写 history。卷期改为半年一期，固定 4 月 / 10 月发布，当期 volume 在半年内持续修改；独立的「成长轨迹」聚合页与时间线功能已取消，仅保留每项技术的 Blip history；「学习路线」功能与其数据已移除，档案页只保留技术清单。
 
 ---
 

@@ -1,23 +1,11 @@
 ---
-id: "linux"
 name: "Linux"
 quadrant: platforms
 ring: adopt
-proficiency: advanced
-description: "开源操作系统"
-experience: "日常开发环境与服务器运维基础"
-evidence: [{"type":"github","title":"Linux 实践项目","url":"https://github.com/George-102"}]
-resources: [{"type":"doc","title":"Linux 官方文档","url":"https://www.kernel.org/doc/"}]
-lastUpdated: "2026-11-27"
-isNew: false
-history: [{"date":"2025-05","ring":"assess","note":"开始学习基础语法与核心概念"},{"date":"2025-10","ring":"trial","note":"在实际项目中验证适用场景"},{"date":"2026-11","ring":"adopt","note":"已具备独立使用能力并有项目证据"}]
-tags: ["os"]
+description: "开源操作系统，日常开发与服务器运行环境"
+lastUpdated: "2026-11-28"
 ---
 
-## Overview
+Linux 是开发与生产环境最常见的底座。容器、云主机与本地开发环境都要求开发者理解进程、文件系统、权限与网络工具，我们保持其在采纳（Adopt）环。
 
-开源操作系统。日常开发环境与服务器运维基础。
-
-## Next Steps
-
-- 持续跟踪生态变化，沉淀可复用的工程实践。
+对于需要定位线上问题或维护自动化脚本的团队，Linux 熟练度直接决定排障速度。建议把常用操作沉淀为可复现的脚本与文档，而不是依赖个别成员的经验。

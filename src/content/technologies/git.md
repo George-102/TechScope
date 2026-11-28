@@ -1,23 +1,12 @@
 ---
-id: "git"
 name: "Git"
 quadrant: tools
 ring: adopt
-proficiency: expert
-description: "分布式版本控制系统"
-experience: "日常使用分支管理与代码评审工作流"
-evidence: [{"type":"github","title":"Git 实践项目","url":"https://github.com/George-102"}]
-resources: [{"type":"doc","title":"Git 官方文档","url":"https://git-scm.com/doc"}]
-lastUpdated: "2026-11-27"
-isNew: false
-history: [{"date":"2025-05","ring":"assess","note":"开始学习基础语法与核心概念"},{"date":"2025-10","ring":"trial","note":"在实际项目中验证适用场景"},{"date":"2026-11","ring":"adopt","note":"已具备独立使用能力并有项目证据"}]
-tags: ["vcs"]
+description: "分布式版本控制系统，日常代码管理与协作的基础"
+lastUpdated: "2026-11-28"
 ---
 
-## Overview
+Git 是代码协作的基础设施，其核心模型多年来没有发生根本变化。分支、合并、变基与代码评审共同构成了可追溯的变更历史，我们持续将其保留在采纳（Adopt）环。
 
-分布式版本控制系统。日常使用分支管理与代码评审工作流。
+随着仓库规模与并行开发强度上升，真正影响效率的不是命令熟练度，而是分支策略、提交粒度与评审规则。建议把这些约定固化到模板、钩子和自动化检查中，减少对个人习惯的依赖。
 
-## Next Steps
-
-- 持续跟踪生态变化，沉淀可复用的工程实践。

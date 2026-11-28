@@ -1,23 +1,11 @@
 ---
-id: "agentic-workflow"
-name: "Agentic Workflow"
+name: "Agentic Workflows"
 quadrant: techniques
-ring: assess
-proficiency: beginner
-description: "智能体工作流"
-experience: "调研多步推理与工具调用的编排模式"
-evidence: [{"type":"github","title":"Agentic Workflow 实践项目","url":"https://github.com/George-102"}]
-resources: [{"type":"doc","title":"Agentic Workflow 官方文档","url":"https://docs.anthropic.com/en/docs/build-with-claude/overview"}]
-lastUpdated: "2026-11-27"
-isNew: true
-history: [{"date":"2026-01","ring":"assess","note":"正在调研原理与适用场景"}]
-tags: ["ai","agent"]
+ring: trial
+description: "多步推理与工具调用编排的智能体工作流"
+lastUpdated: "2026-11-28"
 ---
 
-## Overview
+智能体工作流正从演示型编排走向更完整的任务执行：工具调用、状态管理与失败恢复逐渐形成可复用的模式。我们将其放在试验（Trial）环，开始在边界清晰的任务中验证可靠性。
 
-智能体工作流。调研多步推理与工具调用的编排模式。
-
-## Next Steps
-
-- 完成一个可运行的小项目，再决定是否进入 Trial。
+当前的主要挑战不是模型能力，而是任务分解、上下文控制与可观测性。对于重复性高、结果可验证的流程，可以先用小范围试点；对于高风险或强依赖人工判断的场景，仍应保留人工兜底。

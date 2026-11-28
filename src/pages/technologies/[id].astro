@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getBlips, getTechnologyEntries, loadCategories } from '../../lib/radar';
+import { getBlips, getTechnologyBodyHtml, getTechnologyEntries, loadCategories } from '../../lib/radar';
 import { renderTechnologyDetail } from '../../components/radar/technology-detail';
 import { getMarkdownSummary, renderMarkdown } from '../../lib/markdown';
 
 export async function getStaticPaths() {
   const entries = await getTechnologyEntries();
   return entries.map((entry) => ({
-    params: { id: entry.data.id },
+    params: { id: entry.id },
     props: { entry },
   }));
 }
@@ -17,17 +17,18 @@ const data = entry.data;
 const categories = loadCategories();
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 const blips = await getBlips();
-const number = blips.find((blip) => blip.id === data.id)!.number;
+const blip = blips.find((item) => item.id === entry.id)!;
+const bodies = await getTechnologyBodyHtml();
 const ringLabels = Object.fromEntries(
   categories.rings.map((ring) => [ring.id, ring.label]),
 );
 const detailHtml = renderTechnologyDetail(
   {
-    number,
+    number: blip.number,
     name: data.name,
     ring: data.ring,
-    descriptionHtml: renderMarkdown(data.description),
-    history: data.history,
+    descriptionHtml: bodies.get(entry.id) ?? renderMarkdown(data.description),
+    history: blip.history,
   },
   ringLabels,
   'h1',

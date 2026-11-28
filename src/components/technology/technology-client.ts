@@ -35,7 +35,7 @@ function apply(): void {
     const quadrantOk = !state.quadrants.size || state.quadrants.has(card.dataset.quadrant ?? '');
     const ringOk = !state.rings.size || state.rings.has(card.dataset.ring ?? '');
     const query = state.query.trim().toLowerCase();
-    const haystack = `${card.dataset.name ?? ''} ${card.dataset.description ?? ''} ${card.dataset.tags ?? ''}`.toLowerCase();
+    const haystack = `${card.dataset.name ?? ''} ${card.dataset.description ?? ''}`.toLowerCase();
     const show = quadrantOk && ringOk && (!query || haystack.includes(query));
     card.hidden = !show;
     if (show) visible += 1;
@@ -49,12 +49,6 @@ function apply(): void {
     }
     if (state.sort === 'ring') {
       return Number(a.dataset.ringOrder ?? 9) - Number(b.dataset.ringOrder ?? 9);
-    }
-    if (state.sort === 'proficiency') {
-      return (
-        Number(b.dataset.profOrder ?? 0) - Number(a.dataset.profOrder ?? 0) ||
-        (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '')
-      );
     }
     return (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '');
   };

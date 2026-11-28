@@ -30,11 +30,5 @@
     { "id": "trial", "label": "Trial", "radius": 160 },
     { "id": "assess", "label": "Assess", "radius": 240 },
     { "id": "caution", "label": "Caution", "radius": 320 }
-  ],
-  "proficiencies": [
-    { "id": "beginner", "label": "Beginner" },
-    { "id": "intermediate", "label": "Intermediate" },
-    { "id": "advanced", "label": "Advanced" },
-    { "id": "expert", "label": "Expert" }
   ]
 }

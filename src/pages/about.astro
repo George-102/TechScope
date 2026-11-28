@@ -22,15 +22,15 @@ const version = loadRadarVersion();
       <h2 class="text-lg font-semibold">技术理念</h2>
       <div class="mt-5 space-y-6">
         <div class="border-l-2 border-techniques pl-4">
-          <h3 class="text-sm font-semibold">投入优先级 ≠ 掌握程度</h3>
+          <h3 class="text-sm font-semibold">环表达投入优先级</h3>
           <p class="mt-2 text-sm leading-7 text-muted">
-            熟练掌握的技术不一定值得继续投入；正在学习的技术也不等于毫无价值。雷达的环回答「是否值得投入」，掌握程度单独记录。
+            环回答「是否值得投入」，而不是给技术打熟练度分数。同一项技术可以在不同时期移动到不同的环。
           </p>
         </div>
         <div class="border-l-2 border-tools pl-4">
-          <h3 class="text-sm font-semibold">能力需要证据</h3>
+          <h3 class="text-sm font-semibold">描述保持简短</h3>
           <p class="mt-2 text-sm leading-7 text-muted">
-            每个技术条目都可以关联项目、仓库、笔记或文档。没有证据的自我评价，只作为待验证的假设。
+            每条技术用一句话说明定位，详细解释写在正文；状态变化由版本链自动派生，保持数据轻量、易于长期维护。
           </p>
         </div>
         <div class="border-l-2 border-platforms pl-4">
@@ -51,19 +51,19 @@ const version = loadRadarVersion();
         <div class="border border-line p-4">
           <div class="font-medium">技术元数据</div>
           <p class="mt-1 text-xs leading-6 text-muted">
-            <code>src/content/technologies/*.md</code> — 名称、象限、环、掌握程度、证据、成长历史与正文。
+            <code>src/content/technologies/*.md</code> — 名称、象限、环、描述、日期与成长历史。
           </p>
         </div>
         <div class="border border-line p-4">
           <div class="font-medium">版本与布局</div>
           <p class="mt-1 text-xs leading-6 text-muted">
-            <code>src/data/radar.json</code> 保存当前版本、固定编号与完整节点列表；<code>src/data/snapshots/</code> 通过 <code>baseVersion</code> 继承上一版，只记录新增、移除和环状态变化。
+            <code>src/data/radar.json</code> 保存当前版本、固定编号与完整节点列表；<code>src/data/snapshots/</code> 通过 <code>baseVersion</code> 继承上一版。每半年一期，固定 4 月与 10 月切换；当期可随时修改、逐步成熟。
           </p>
         </div>
         <div class="border border-line p-4">
           <div class="font-medium">路线与分类</div>
           <p class="mt-1 text-xs leading-6 text-muted">
-            <code>src/data/roadmap.json</code> 记录学习路线；<code>categories.json</code> 定义象限、环与能力等级的中文映射。
+            <code>categories.json</code> 定义象限与环的显示名映射；技术清单由 Markdown 文件自动生成。
           </p>
         </div>
       </div>

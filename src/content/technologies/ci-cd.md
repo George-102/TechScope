@@ -1,23 +1,11 @@
 ---
-id: "ci-cd"
 name: "CI/CD"
 quadrant: techniques
 ring: adopt
-proficiency: advanced
-description: "持续集成与持续交付"
-experience: "为个人项目配置自动构建、测试与发布流水线"
-evidence: [{"type":"github","title":"CI/CD 实践项目","url":"https://github.com/George-102"}]
-resources: [{"type":"doc","title":"CI/CD 官方文档","url":"https://docs.github.com/en/actions"}]
-lastUpdated: "2026-11-27"
-isNew: false
-history: [{"date":"2025-05","ring":"assess","note":"开始学习基础语法与核心概念"},{"date":"2025-10","ring":"trial","note":"在实际项目中验证适用场景"},{"date":"2026-11","ring":"adopt","note":"已具备独立使用能力并有项目证据"}]
-tags: ["devops","automation"]
+description: "持续集成与持续交付，自动化构建、测试与发布"
+lastUpdated: "2026-11-28"
 ---
 
-## Overview
+CI/CD 已从独立流水线演进为交付流程的基础设施。构建、测试、发布与回滚被纳入同一条可重复路径，我们保持其在采纳（Adopt）环。
 
-持续集成与持续交付。为个人项目配置自动构建、测试与发布流水线。
-
-## Next Steps
-
-- 持续跟踪生态变化，沉淀可复用的工程实践。
+自动化程度越高，流水线本身越需要被维护：质量门禁、缓存策略、密钥管理与回滚演练都应在设计范围内。建议把流水线配置视为代码，纳入评审与版本管理。

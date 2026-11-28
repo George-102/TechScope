@@ -17,22 +17,11 @@ test.after(async () => {
 });
 
 const validTechnology = {
-  id: 'mise',
   name: 'mise',
   quadrant: 'tools',
   ring: 'trial',
-  proficiency: 'intermediate',
-  description: 'A **toolchain** manager.\n\nSupports multiple projects.',
-  experience: 'Used in local projects.',
-  evidence: [{ type: 'github', title: 'Project', url: 'https://example.com/project' }],
-  resources: [{ type: 'doc', title: 'Docs', url: 'https://example.com/docs' }],
+  description: 'A **toolchain** manager.',
   lastUpdated: '2026-11-27',
-  isNew: false,
-  history: [
-    { date: '2026-05', ring: 'assess', note: 'Started evaluating.' },
-    { date: '2026-11', ring: 'trial', note: 'Validated in a project.' },
-  ],
-  tags: ['toolchain'],
 };
 
 async function schema() {
@@ -42,7 +31,7 @@ async function schema() {
   return technologySchema;
 }
 
-test('technology schema accepts valid real-world content and trims text', async () => {
+test('technology schema accepts the five-field minimal model and trims text', async () => {
   const technologySchema = await schema();
   const result = technologySchema.safeParse({
     ...validTechnology,
@@ -55,24 +44,28 @@ test('technology schema accepts valid real-world content and trims text', async 
   assert.equal(result.data.description, 'A **toolchain** manager.');
 });
 
-test('technology schema rejects ids that are not URL-safe kebab case', async () => {
+test('technology schema ignores hand-written history', async () => {
   const technologySchema = await schema();
+  const result = technologySchema.safeParse({
+    ...validTechnology,
+    history: [{ date: '2026-11', ring: 'assess', note: 'legacy' }],
+  });
 
-  for (const id of ['Mise', 'runtime_manager', '-mise', 'mise-', 'mise--dev']) {
-    assert.equal(technologySchema.safeParse({ ...validTechnology, id }).success, false, id);
-  }
+  assert.equal(result.success, true);
+  assert.equal(result.data.history, undefined);
 });
 
-test('technology schema rejects non-HTTP evidence and resource links', async () => {
+test('technology schema rejects invalid quadrant and ring values', async () => {
   const technologySchema = await schema();
 
-  for (const url of ['javascript:alert(1)', 'mailto:test@example.com', '/relative']) {
-    const result = technologySchema.safeParse({
-      ...validTechnology,
-      evidence: [{ type: 'doc', title: 'Unsafe', url }],
-    });
-    assert.equal(result.success, false, url);
-  }
+  assert.equal(
+    technologySchema.safeParse({ ...validTechnology, quadrant: 'frontend' }).success,
+    false,
+  );
+  assert.equal(
+    technologySchema.safeParse({ ...validTechnology, ring: 'hold' }).success,
+    false,
+  );
 });
 
 test('technology schema rejects impossible update dates', async () => {
@@ -87,32 +80,23 @@ test('technology schema rejects impossible update dates', async () => {
   }
 });
 
-test('technology schema rejects invalid or out-of-order history months', async () => {
-  const technologySchema = await schema();
-  const invalidMonth = technologySchema.safeParse({
-    ...validTechnology,
-    history: [{ date: '2026-13', ring: 'assess', note: 'Invalid month.' }],
-  });
-  const outOfOrder = technologySchema.safeParse({
-    ...validTechnology,
-    history: [
-      { date: '2026-11', ring: 'trial', note: 'Later.' },
-      { date: '2026-05', ring: 'assess', note: 'Earlier.' },
-    ],
-  });
-
-  assert.equal(invalidMonth.success, false);
-  assert.equal(outOfOrder.success, false);
-});
-
-test('technology collection rejects duplicate ids before routes are generated', async () => {
-  const { assertUniqueTechnologyIds } = await server.ssrLoadModule(
+test('technology ids are validated from file names before routes are generated', async () => {
+  const { assertValidTechnologyIds } = await server.ssrLoadModule(
     '/src/lib/technology-schema.ts',
   );
 
+  for (const id of ['Mise', 'runtime_manager', '-mise', 'mise-', 'mise--dev']) {
+    assert.throws(
+      () => assertValidTechnologyIds([{ id }]),
+      /Invalid technology id/,
+      id,
+    );
+  }
   assert.throws(
-    () => assertUniqueTechnologyIds([{ id: 'mise' }, { id: 'mise' }]),
+    () => assertValidTechnologyIds([{ id: 'mise' }, { id: 'mise' }]),
     /Duplicate technology id: mise/,
   );
-  assert.doesNotThrow(() => assertUniqueTechnologyIds([{ id: 'mise' }, { id: 'pnpm' }]));
+  assert.doesNotThrow(() =>
+    assertValidTechnologyIds([{ id: 'mise' }, { id: 'pnpm' }]),
+  );
 });

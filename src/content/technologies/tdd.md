@@ -1,23 +1,11 @@
 ---
-id: "tdd"
 name: "TDD"
 quadrant: techniques
 ring: trial
-proficiency: intermediate
-description: "测试驱动开发"
-experience: "在部分模块中实践先写测试再实现"
-evidence: [{"type":"github","title":"TDD 实践项目","url":"https://github.com/George-102"}]
-resources: [{"type":"doc","title":"TDD 官方文档","url":"https://www.agiledata.org/essays/tdd.html"}]
-lastUpdated: "2026-11-27"
-isNew: false
-history: [{"date":"2025-11","ring":"assess","note":"完成调研与小型试验"},{"date":"2026-06","ring":"trial","note":"开始在项目中使用并验证最佳实践"}]
-tags: ["testing"]
+description: "测试驱动开发，先写测试再实现"
+lastUpdated: "2026-11-28"
 ---
 
-## Overview
+测试驱动开发常被当作设计工具，而不仅是质量保障手段。先写测试再实现，有助于澄清接口边界、异常路径与验收条件，我们保持其在试验（Trial）环。
 
-测试驱动开发。在部分模块中实践先写测试再实现。
-
-## Next Steps
-
-- 扩大使用范围，整理适用场景与踩坑记录。
+TDD 的收益依赖测试质量与重构节奏：测试过细会增加维护成本，过粗则无法提供反馈。建议在核心领域逻辑中优先实践，并把测试命名与断言风格纳入团队约定。
