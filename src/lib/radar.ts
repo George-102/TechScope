@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type {
@@ -186,6 +186,7 @@ export function getBlipHistoryText(blip: Blip): string {
 
 export function loadSnapshots(): RadarSnapshot[] {
   const directory = resolve(process.cwd(), 'src', 'data', 'snapshots');
+  if (!existsSync(directory)) return [];
   const files = readdirSync(directory)
     .filter((file) => file.endsWith('.json'))
     .sort();
