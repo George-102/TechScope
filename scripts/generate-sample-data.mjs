@@ -22,6 +22,7 @@ const T = [
   ['ci-cd','CI/CD','techniques','adopt','持续集成与持续交付，自动化构建、测试与发布',0.85],
   ['software-design-principles','Software Design Principles','techniques','trial','软件设计原则，如高内聚低耦合、SOLID 与职责分离',0.15],
   ['microservices','Microservices','techniques','assess','将系统拆分为独立部署的小型服务的架构风格',0.6],
+  ['uv','uv','tools','assess','Python 项目与依赖管理工具，统一虚拟环境、依赖解析与脚本执行',0.35],
 ];
 
 const BLIP_NUMBERS = {
@@ -43,6 +44,7 @@ const BLIP_NUMBERS = {
   'ci-cd': 16,
   'software-design-principles': 17,
   microservices: 18,
+  uv: 19,
 };
 
 // 正文：参考 Thoughtworks Radar 的叙述方式，用两段话说明判断与取舍。
@@ -118,6 +120,10 @@ const BODY = {
   microservices: [
     '微服务是处理组织边界与独立演进的一种架构选择，但行业对它的代价有了更清醒的认识。我们将其保留在评估（Assess）环，重点观察服务边界、数据一致性与运维成本。',
     '微服务适合团队规模较大、业务边界清晰且具备平台能力的场景；对于早期产品，单体或模块化单体通常更经济。采用前应先明确拆分收益，并准备好可观测性、发布治理与故障隔离。',
+  ],
+  uv: [
+    'uv 是 Python 项目与依赖管理工具，通过统一虚拟环境、依赖解析和脚本执行，显著简化了从安装到运行的流程。我们将其放在评估（Assess）环，观察它能否在现有 Python 工程规范中稳定替代多套工具的组合。',
+    '它的价值在新建项目和需要快速切换环境的场景中最明显；对于已有复杂依赖锁定流程的项目，迁移成本和团队约定仍需验证。采用前应先确认与现有 CI、编辑器工具链的兼容性。',
   ],
 };
 

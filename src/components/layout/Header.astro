@@ -49,19 +49,37 @@ function isActive(href: string): boolean {
 <script>
   const toggle = document.getElementById('theme-toggle');
   const label = toggle?.querySelector('[data-theme-label]');
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
 
-  function syncLabel(): void {
-    if (label) {
-      label.textContent = document.documentElement.classList.contains('dark')
-        ? '浅色'
-        : '深色';
+  function storedChoice(): 'dark' | 'light' | null {
+    try {
+      const value = localStorage.getItem('techscope-theme-choice');
+      return value === 'dark' || value === 'light' ? value : null;
+    } catch (error) {
+      return null;
     }
   }
 
+  function syncLabel(): void {
+    const dark = document.documentElement.classList.contains('dark');
+    if (label) label.textContent = dark ? '浅色' : '深色';
+    toggle?.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+  }
+
   syncLabel();
+
   toggle?.addEventListener('click', () => {
     const dark = document.documentElement.classList.toggle('dark');
-    localStorage.setItem('techscope-theme', dark ? 'dark' : 'light');
+    try {
+      localStorage.setItem('techscope-theme-choice', dark ? 'dark' : 'light');
+    } catch (error) {}
+    syncLabel();
+  });
+
+  // 用户未手动选择过时，仍随系统设置变化。
+  media.addEventListener?.('change', () => {
+    if (storedChoice()) return;
+    document.documentElement.classList.toggle('dark', media.matches);
     syncLabel();
   });
 </script>

@@ -21,11 +21,20 @@ const {
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      const stored = localStorage.getItem('techscope-theme');
-      const dark =
-        stored === 'dark' ||
-        (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      if (dark) document.documentElement.classList.add('dark');
+      (function () {
+        var stored = null;
+        try {
+          // 旧键可能残留手动选择，导致首次访问无法跟随系统。迁移到新键。
+          localStorage.removeItem('techscope-theme');
+          stored = localStorage.getItem('techscope-theme-choice');
+          if (stored !== 'dark' && stored !== 'light') stored = null;
+        } catch (error) {}
+        var prefersDark =
+          window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = stored === 'dark' || (!stored && prefersDark);
+        document.documentElement.classList.toggle('dark', dark);
+      })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>

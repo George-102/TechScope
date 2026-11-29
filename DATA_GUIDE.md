@@ -5,7 +5,7 @@
 > 卷期：每半年一期，**4 月 / 10 月**发布，Like Thoughtworks。  
 > 不需要 `id` / `proficiency` / `experience` / `evidence` / `resources` / `tags` / `isNew` / `history`。
 
-当前真实清单（18 项）：`mise` · `git` · `linux` · `codex` · `vscode` · `obsidian` · `github` · `agentic-workflow` · `tdd` · `ddd` · `java` · `python` · `markdown` · `harness-engineering` · `user-story` · `ci-cd` · `software-design-principles` · `microservices`。
+当前真实清单（19 项）：`mise` · `git` · `linux` · `codex` · `vscode` · `obsidian` · `github` · `agentic-workflow` · `tdd` · `ddd` · `java` · `python` · `markdown` · `harness-engineering` · `user-story` · `ci-cd` · `software-design-principles` · `microservices` · `uv`。
 
 ---
 
@@ -160,7 +160,7 @@ lastUpdated: "2026-11-28"
 | `version` | 形如 `Vol. 2026 H1` / `Vol. 2026 H2`，与 `date` 对应的半年卷期一致 |
 | `date` | 固定发布日：`04-01` 或 `10-01` |
 | `id` | 必须对应一个同名 `.md` 文件 |
-| `number` | 正整数，**跨版本固定、唯一、移除后永不复用**；当前 18 项占 1–18，新增从 19 起 |
+| `number` | 正整数，**跨版本固定、唯一、移除后永不复用**；当前 19 项占 1–19，新增从 20 起 |
 | `angle` | 填 0–1 即可；雷达坐标由官方布局算法生成，不用精调 |
 | `blips` | 当前版本**完整**节点列表 |
 | `removed` | 相对上一版移除的 id 列表 |

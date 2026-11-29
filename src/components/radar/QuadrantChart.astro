@@ -91,7 +91,7 @@ const ringLabel = (id: string) =>
         ringCalculator.getRingRadius(i + 1),
       )}
       fill="none"
-      stroke="#cccccc"
+      stroke="var(--radar-grid)"
       stroke-width="1"
     />
   ))}
@@ -101,7 +101,7 @@ const ringLabel = (id: string) =>
     y1="0"
     x2={CENTER}
     y2={CENTER}
-    stroke="#cccccc"
+    stroke="var(--radar-grid)"
     stroke-width="1"
   />
   <line
@@ -109,7 +109,7 @@ const ringLabel = (id: string) =>
     y1={CENTER}
     x2={size}
     y2={CENTER}
-    stroke="#cccccc"
+    stroke="var(--radar-grid)"
     stroke-width="1"
   />
 
@@ -133,7 +133,7 @@ const ringLabel = (id: string) =>
               cx="18"
               cy="18"
               r="12"
-              fill="#ffffff"
+              fill="var(--surface)"
               stroke={quadrant.color}
               stroke-width="2.5"
             />

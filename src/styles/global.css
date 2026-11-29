@@ -5,6 +5,7 @@
 /* Semantic tokens. Every color has an explicit paired "on" color
    so contrast is guaranteed in both themes. No CSS override hacks. */
 :root {
+  color-scheme: light;
   --surface: #ffffff;
   --surface-alt: #fafafa;
   --surface-raised: #ffffff;
@@ -31,6 +32,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --surface: #1a1d24;
   --surface-alt: #14171d;
   --surface-raised: #22262f;

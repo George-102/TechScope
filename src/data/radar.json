@@ -94,6 +94,11 @@
       "id": "microservices",
       "number": 18,
       "angle": 0.6
+    },
+    {
+      "id": "uv",
+      "number": 19,
+      "angle": 0.35
     }
   ]
 }
